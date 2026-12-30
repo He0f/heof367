@@ -870,4 +870,70 @@
     }
 
     function enemyAI() {
-      if
+      if (state.eHp <= 0 || state.pHp <= 0) return;
+
+      const smokeIdx = state.eItems.indexOf('smoke');
+      if (smokeIdx !== -1 && state.eHp < state.maxHp) {
+        state.eItems.splice(smokeIdx, 1);
+        state.eHp++;
+        log('Đối thủ hồi <b>+1 HP</b>.');
+        render();
+        return setTimeout(enemyAI, 650);
+      }
+
+      const glassIdx = state.eItems.indexOf('glass');
+      if (glassIdx !== -1 && state.knownShell === null) {
+        state.eItems.splice(glassIdx, 1);
+        state.knownShell = state.shells[0];
+        log('Đối thủ vừa soi kính lúp.');
+        render();
+        return setTimeout(enemyAI, 650);
+      }
+
+      const liveCount = state.shells.filter(Boolean).length;
+      const probLive = state.knownShell !== null ? (state.knownShell ? 1 : 0) : (liveCount / state.shells.length);
+
+      const cuffIdx = state.eItems.indexOf('cuff');
+      if (cuffIdx !== -1 && !state.playerCuffed) {
+        state.eItems.splice(cuffIdx, 1);
+        state.playerCuffed = true;
+        log('Đối thủ còng tay cậu.');
+        render();
+        return setTimeout(enemyAI, 650);
+      }
+
+      const sawIdx = state.eItems.indexOf('saw');
+      if (sawIdx !== -1 && !state.sawed && probLive >= 0.6) {
+        state.eItems.splice(sawIdx, 1);
+        state.sawed = true;
+        log('Đối thủ cưa nòng súng.');
+        render();
+        return setTimeout(enemyAI, 650);
+      }
+
+      const target = probLive >= 0.5 ? 'player' : 'enemy';
+      fire('enemy', target);
+    }
+
+    $('shootEnemyBtn').onclick = () => { if (state.turn === 'player' && !state.busy) fire('player', 'enemy'); };
+    $('shootSelfBtn').onclick = () => { if (state.turn === 'player' && !state.busy) fire('player', 'player'); };
+    $('restartBtn').onclick = () => startRound(1);
+    $('muteBtn').onclick = () => { state.muted = !state.muted; render(); };
+
+    $('shopBtn').onclick = () => { renderShop(); $('shopModal').classList.add('open'); };
+    $('closeShopBtn').onclick = () => $('shopModal').classList.remove('open');
+    $('shopModal').onclick = e => { if (e.target.id === 'shopModal') $('shopModal').classList.remove('open'); };
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'm' || e.key === 'M') { state.muted = !state.muted; render(); return; }
+      if (state.turn !== 'player' || state.busy || $('shopModal').classList.contains('open')) return;
+      if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') fire('player', 'enemy');
+      else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') fire('player', 'player');
+      else if (['1','2','3','4'].includes(e.key)) usePlayerItem(Number(e.key) - 1);
+    });
+
+    applySkin();
+    startRound(1);
+  </script>
+</body>
+</html>
