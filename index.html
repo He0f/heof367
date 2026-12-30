@@ -792,12 +792,10 @@
       const gw = $('gunWrap');
       gw.className = 'gun-wrap spinning';
 
-      // Quay súng xong thì chĩa vào mục tiêu
       setTimeout(() => {
         gw.className = target === 'enemy' ? 'gun-wrap aim-enemy' : 'gun-wrap aim-player';
       }, 420);
 
-      // Bắn đạn + giật nòng + tia lửa
       setTimeout(() => {
         const live = state.shells.shift();
         const dmg = state.sawed ? 2 : 1;
