@@ -6,8 +6,8 @@
   <title>Buckshot Mayhem</title>
   <style>
     :root {
-      --bg: #0f0d15;
-      --panel: #191524;
+      --bg: #0c0a12;
+      --panel: #161221;
       --border: #2e2640;
       --accent: #a855f7;
       --accent-dim: #6b21a8;
@@ -18,7 +18,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      background: radial-gradient(circle at top, #1f1730 0%, var(--bg) 65%);
+      background: radial-gradient(circle at top, #211636 0%, var(--bg) 65%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -28,12 +28,12 @@
     }
     .app {
       width: 100%;
-      max-width: 760px;
+      max-width: 820px;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 20px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
     }
     .top-bar {
       display: flex;
@@ -44,8 +44,8 @@
       margin-bottom: 16px;
       font-size: 14px;
     }
-    .top-bar h1 { font-size: 18px; letter-spacing: 0.5px; color: var(--accent); }
-    .stats { display: flex; gap: 12px; color: var(--muted); }
+    .top-bar h1 { font-size: 18px; letter-spacing: 0.8px; color: var(--accent); }
+    .stats { display: flex; gap: 12px; color: var(--muted); align-items: center; }
     .stats span b { color: var(--text); }
     .btn-sm {
       background: transparent;
@@ -58,22 +58,82 @@
     }
     .btn-sm:hover { border-color: var(--accent); }
 
-    .arena {
+    .stage {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 140px 1fr;
+      align-items: center;
       gap: 12px;
-      margin-bottom: 16px;
-    }
-    .card {
-      background: #13101c;
+      background: linear-gradient(180deg, #130f1e 0%, #0f0c18 100%);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 16px 14px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
     }
-    .card.active { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(168,85,247,0.25); }
-    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .hp { font-size: 18px; letter-spacing: 3px; color: #f87171; }
-    .items { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; margin-top: 8px; }
+    .flash {
+      position: absolute;
+      inset: 0;
+      background: rgba(239, 68, 68, 0.25);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .flash.show { opacity: 1; }
+
+    .fighter {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      transition: 0.2s;
+    }
+    .fighter.active {
+      background: rgba(168, 85, 247, 0.08);
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+    .fighter.hit {
+      animation: hitAnim 0.3s;
+    }
+    @keyframes hitAnim {
+      0%, 100% { transform: translateX(0); filter: brightness(1); }
+      25% { transform: translateX(-8px); filter: brightness(1.8) sepia(1) hue-rotate(-50deg) saturate(4); }
+      75% { transform: translateX(8px); }
+    }
+
+    .avatar {
+      width: 96px;
+      height: 96px;
+      margin-bottom: 8px;
+      transition: transform 0.25s;
+      animation: float 3s ease-in-out infinite;
+    }
+    .fighter.enemy .avatar { animation-delay: 0.6s; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .fighter-name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .hp { font-size: 18px; letter-spacing: 3px; color: #f87171; margin: 4px 0; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 11px;
+      background: #2d2240;
+      color: #d8b4fe;
+    }
+    .items {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      min-height: 30px;
+      margin-top: 6px;
+    }
     .item-btn {
       background: #231c33;
       border: 1px solid var(--border);
@@ -87,17 +147,33 @@
     .item-btn:hover:not(:disabled) { border-color: var(--accent); background: #2f2445; }
     .item-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
+    .gun-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    #shotgun {
+      width: 120px;
+      height: 50px;
+      transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
+    }
+    #shotgun.aim-enemy { transform: rotate(0deg) scaleX(-1); }
+    #shotgun.aim-player { transform: rotate(0deg) scaleX(1); }
+    #shotgun.idle { transform: rotate(-10deg) scaleX(-1); }
+
     .table {
       background: #120f1a;
       border: 1px dashed var(--border);
       border-radius: 10px;
-      padding: 14px;
+      padding: 12px 14px;
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    .shells { display: flex; justify-content: center; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+    .shells { display: flex; justify-content: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
     .shell {
-      width: 18px; height: 34px; border-radius: 4px;
+      width: 16px; height: 30px; border-radius: 4px;
       border: 1px solid rgba(255,255,255,0.15);
     }
     .shell.live { background: linear-gradient(#ef4444, #991b1b); }
@@ -105,11 +181,11 @@
     .shell.unknown { background: #2d253d; }
 
     .log {
-      min-height: 44px;
+      min-height: 36px;
       color: var(--muted);
       font-size: 14px;
       line-height: 1.45;
-      margin-top: 6px;
+      margin-top: 4px;
     }
     .log b { color: var(--text); }
 
@@ -141,20 +217,17 @@
       font-size: 12px;
       color: var(--muted);
     }
-    .badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 99px;
-      font-size: 11px;
-      background: #2d2240;
-      color: #d8b4fe;
-      margin-left: 6px;
-    }
     .shake { animation: shake 0.25s; }
     @keyframes shake {
       0%,100% { transform: translateX(0); }
       25% { transform: translateX(-6px); }
       75% { transform: translateX(6px); }
+    }
+    @media (max-width: 600px) {
+      .stage { grid-template-columns: 1fr; }
+      .gun-zone { order: 2; padding: 6px 0; }
+      .fighter.player { order: 3; }
+      .fighter.enemy { order: 1; }
     }
   </style>
 </head>
@@ -170,20 +243,55 @@
       </div>
     </div>
 
-    <div class="arena">
-      <div class="card" id="enemyCard">
-        <div class="card-head">
-          <div><b>Đối thủ</b><span class="badge" id="enemyCuff" style="display:none">Bị còng</span></div>
-          <div class="hp" id="enemyHp"></div>
-        </div>
+    <div class="stage">
+      <div class="flash" id="flash"></div>
+
+      <div class="fighter enemy" id="enemyCard">
+        <svg class="avatar" viewBox="0 0 100 100" fill="none">
+          <circle cx="50" cy="50" r="46" fill="#1e1529" stroke="#3b2654" stroke-width="2"/>
+          <path d="M22 92 C24 68, 76 68, 78 92 Z" fill="#0d0914"/>
+          <ellipse cx="50" cy="46" rx="22" ry="26" fill="#291f38" stroke="#4f376b" stroke-width="1.5"/>
+          <ellipse cx="41" cy="42" rx="5.5" ry="4" fill="#ef4444">
+            <animate attributeName="opacity" values="1;0.6;1" dur="2.2s" repeatCount="indefinite"/>
+          </ellipse>
+          <ellipse cx="59" cy="42" rx="5.5" ry="4" fill="#ef4444">
+            <animate attributeName="opacity" values="1;0.6;1" dur="2.2s" repeatCount="indefinite"/>
+          </ellipse>
+          <path d="M36 58 Q50 66 64 56" stroke="#c4b5fd" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="42" y1="59" x2="42" y2="63" stroke="#c4b5fd" stroke-width="1.5"/>
+          <line x1="50" y1="60" x2="50" y2="65" stroke="#c4b5fd" stroke-width="1.5"/>
+          <line x1="58" y1="58" x2="58" y2="62" stroke="#c4b5fd" stroke-width="1.5"/>
+        </svg>
+        <div class="fighter-name">Đối thủ <span class="badge" id="enemyCuff" style="display:none">Bị còng</span></div>
+        <div class="hp" id="enemyHp"></div>
         <div class="items" id="enemyItems"></div>
       </div>
 
-      <div class="card" id="playerCard">
-        <div class="card-head">
-          <div><b>Cậu</b><span class="badge" id="sawBadge" style="display:none">Cưa x2</span></div>
-          <div class="hp" id="playerHp"></div>
-        </div>
+      <div class="gun-zone">
+        <svg id="shotgun" class="idle" viewBox="0 0 140 50" fill="none">
+          <path d="M8 32 L38 22 L42 30 L12 44 Z" fill="#5c3a21" stroke="#3b2312" stroke-width="1.5"/>
+          <rect x="36" y="18" width="42" height="12" rx="2" fill="#3a3347" stroke="#64587a" stroke-width="1.5"/>
+          <rect x="78" y="17" width="52" height="7" rx="1.5" fill="#524a63"/>
+          <rect x="78" y="25" width="38" height="4" rx="1" fill="#2e2938"/>
+          <rect x="82" y="24" width="22" height="8" rx="2" fill="#70472a"/>
+          <circle cx="131" cy="20.5" r="2" fill="#ef4444" opacity="0.6"/>
+        </svg>
+        <span style="font-size:11px; color:var(--muted)" id="turnText">Lượt cậu</span>
+      </div>
+
+      <div class="fighter player" id="playerCard">
+        <svg class="avatar" viewBox="0 0 100 100" fill="none">
+          <circle cx="50" cy="50" r="46" fill="#181326" stroke="#6b21a8" stroke-width="2"/>
+          <path d="M20 92 C24 66, 76 66, 80 92 Z" fill="#2b1d42"/>
+          <path d="M36 68 L50 86 L64 68" stroke="#a855f7" stroke-width="2" fill="none"/>
+          <circle cx="50" cy="44" r="19" fill="#d8cce8"/>
+          <path d="M30 43 C30 22, 70 22, 70 43 C66 35, 58 34, 50 37 C42 34, 34 35, 30 43 Z" fill="#191326"/>
+          <rect x="38" y="42" width="7" height="3.5" rx="1.5" fill="#9333ea"/>
+          <rect x="55" y="42" width="7" height="3.5" rx="1.5" fill="#9333ea"/>
+          <line x1="45" y1="53" x2="55" y2="53" stroke="#5b4875" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="fighter-name">Cậu <span class="badge" id="sawBadge" style="display:none">Cưa x2</span></div>
+        <div class="hp" id="playerHp"></div>
         <div class="items" id="playerItems"></div>
       </div>
     </div>
@@ -221,13 +329,13 @@
       eHp: 3,
       pItems: [],
       eItems: [],
-      shells: [], // true = live, false = blank
-      turn: 'player', // 'player' | 'enemy'
+      shells: [],
+      turn: 'player',
       busy: false,
       sawed: false,
       enemyCuffed: false,
       playerCuffed: false,
-      knownShell: null, // AI or player peeked current shell
+      knownShell: null,
       playerKnowsCurrent: null,
       muted: false,
       cash: Number(localStorage.getItem('bm_cash') || 0),
@@ -257,13 +365,8 @@
 
     const $ = id => document.getElementById(id);
     function log(msg) { $('log').innerHTML = msg; }
-
-    function randItem() {
-      return ITEM_LIST[Math.floor(Math.random() * ITEM_LIST.length)].id;
-    }
-    function itemName(id) {
-      return ITEM_LIST.find(x => x.id === id)?.name || id;
-    }
+    function randItem() { return ITEM_LIST[Math.floor(Math.random() * ITEM_LIST.length)].id; }
+    function itemName(id) { return ITEM_LIST.find(x => x.id === id)?.name || id; }
 
     function saveStats() {
       localStorage.setItem('bm_cash', state.cash);
@@ -285,7 +388,6 @@
       state.playerKnowsCurrent = null;
       state.sawed = false;
 
-      // Give items
       const give = state.round === 1 ? 2 : 3;
       for (let i = 0; i < give; i++) {
         if (state.pItems.length < 4) state.pItems.push(randItem());
@@ -306,6 +408,7 @@
       state.playerCuffed = false;
       state.turn = 'player';
       state.busy = false;
+      $('shotgun').className = 'idle';
       loadShells();
       render();
     }
@@ -315,6 +418,7 @@
       $('streakNum').textContent = state.streak;
       $('cashNum').textContent = `$${state.cash}`;
       $('muteBtn').textContent = state.muted ? 'Âm: Tắt (M)' : 'Âm: Bật (M)';
+      $('turnText').textContent = state.turn === 'player' ? 'Lượt cậu' : 'Lượt đối thủ';
 
       $('playerHp').textContent = '♥'.repeat(Math.max(0, state.pHp)) + '·'.repeat(Math.max(0, state.maxHp - state.pHp));
       $('enemyHp').textContent = '♥'.repeat(Math.max(0, state.eHp)) + '·'.repeat(Math.max(0, state.maxHp - state.eHp));
@@ -349,7 +453,16 @@
       $('shootSelfBtn').disabled = lock;
     }
 
-    function shake() {
+    function flashHit(target) {
+      const f = $('flash');
+      f.classList.add('show');
+      setTimeout(() => f.classList.remove('show'), 160);
+
+      const card = $(target === 'enemy' ? 'enemyCard' : 'playerCard');
+      card.classList.remove('hit');
+      void card.offsetWidth;
+      card.classList.add('hit');
+
       const app = $('app');
       app.classList.remove('shake');
       void app.offsetWidth;
@@ -410,34 +523,38 @@
     function fire(shooter, target) {
       if (state.shells.length === 0) loadShells();
       state.busy = true;
-      const live = state.shells.shift();
-      const dmg = state.sawed ? 2 : 1;
-      state.sawed = false;
-      state.playerKnowsCurrent = null;
-      state.knownShell = null;
+      $('shotgun').className = target === 'enemy' ? 'aim-enemy' : 'aim-player';
 
-      sfxShot(live);
-      if (live) {
-        shake();
-        if (target === 'enemy') state.eHp -= dmg;
-        else state.pHp -= dmg;
-      }
+      setTimeout(() => {
+        const live = state.shells.shift();
+        const dmg = state.sawed ? 2 : 1;
+        state.sawed = false;
+        state.playerKnowsCurrent = null;
+        state.knownShell = null;
 
-      const sName = shooter === 'player' ? 'Cậu' : 'Đối thủ';
-      const tName = target === 'player' ? 'cậu' : 'đối thủ';
-      log(`${sName} bắn vào ${tName}: <b>${live ? `ĐẠN THẬT (-${dmg} HP)` : 'đạn giả'}</b>.`);
+        sfxShot(live);
+        if (live) {
+          flashHit(target);
+          if (target === 'enemy') state.eHp -= dmg;
+          else state.pHp -= dmg;
+        }
 
-      if (checkEnd()) return;
+        const sName = shooter === 'player' ? 'Cậu' : 'Đối thủ';
+        const tName = target === 'player' ? 'cậu' : 'đối thủ';
+        log(`${sName} bắn vào ${tName}: <b>${live ? `ĐẠN THẬT (-${dmg} HP)` : 'đạn giả'}</b>.`);
 
-      if (state.shells.length === 0) {
-        setTimeout(() => {
-          loadShells();
-          advanceTurn(shooter, target, live);
-        }, 700);
-      } else {
-        setTimeout(() => advanceTurn(shooter, target, live), 700);
-      }
-      render();
+        if (checkEnd()) return;
+
+        if (state.shells.length === 0) {
+          setTimeout(() => {
+            loadShells();
+            advanceTurn(shooter, target, live);
+          }, 700);
+        } else {
+          setTimeout(() => advanceTurn(shooter, target, live), 700);
+        }
+        render();
+      }, 280);
     }
 
     function advanceTurn(shooter, target, live) {
@@ -468,7 +585,6 @@
     function enemyAI() {
       if (state.eHp <= 0 || state.pHp <= 0) return;
 
-      // Simple smart item usage
       const smokeIdx = state.eItems.indexOf('smoke');
       if (smokeIdx !== -1 && state.eHp < state.maxHp) {
         state.eItems.splice(smokeIdx, 1);
