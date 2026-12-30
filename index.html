@@ -34,6 +34,7 @@
       border-radius: 16px;
       padding: 20px;
       box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      position: relative;
     }
     .top-bar {
       display: flex;
@@ -43,9 +44,11 @@
       padding-bottom: 12px;
       margin-bottom: 16px;
       font-size: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
     .top-bar h1 { font-size: 18px; letter-spacing: 0.8px; color: var(--accent); }
-    .stats { display: flex; gap: 12px; color: var(--muted); align-items: center; }
+    .stats { display: flex; gap: 10px; color: var(--muted); align-items: center; flex-wrap: wrap; }
     .stats span b { color: var(--text); }
     .btn-sm {
       background: transparent;
@@ -55,12 +58,13 @@
       border-radius: 6px;
       cursor: pointer;
       font-size: 12px;
+      transition: 0.15s;
     }
-    .btn-sm:hover { border-color: var(--accent); }
+    .btn-sm:hover { border-color: var(--accent); background: rgba(168,85,247,0.12); }
 
     .stage {
       display: grid;
-      grid-template-columns: 1fr 140px 1fr;
+      grid-template-columns: 1fr 180px 1fr;
       align-items: center;
       gap: 12px;
       background: linear-gradient(180deg, #130f1e 0%, #0f0c18 100%);
@@ -78,6 +82,7 @@
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.15s;
+      z-index: 4;
     }
     .flash.show { opacity: 1; }
 
@@ -89,14 +94,14 @@
       border-radius: 12px;
       border: 1px solid transparent;
       transition: 0.2s;
+      position: relative;
+      z-index: 2;
     }
     .fighter.active {
       background: rgba(168, 85, 247, 0.08);
       border-color: rgba(168, 85, 247, 0.45);
     }
-    .fighter.hit {
-      animation: hitAnim 0.3s;
-    }
+    .fighter.hit { animation: hitAnim 0.3s; }
     @keyframes hitAnim {
       0%, 100% { transform: translateX(0); filter: brightness(1); }
       25% { transform: translateX(-8px); filter: brightness(1.8) sepia(1) hue-rotate(-50deg) saturate(4); }
@@ -104,10 +109,9 @@
     }
 
     .avatar {
-      width: 96px;
-      height: 96px;
+      width: 92px;
+      height: 92px;
       margin-bottom: 8px;
-      transition: transform 0.25s;
       animation: float 3s ease-in-out infinite;
     }
     .fighter.enemy .avatar { animation-delay: 0.6s; }
@@ -147,21 +151,95 @@
     .item-btn:hover:not(:disabled) { border-color: var(--accent); background: #2f2445; }
     .item-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
+    /* Khẩu súng + animation quay & bắn */
     .gun-zone {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      position: relative;
+      z-index: 3;
+      height: 110px;
     }
-    #shotgun {
-      width: 120px;
-      height: 50px;
+    .gun-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 150px;
+      height: 60px;
       transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
     }
-    #shotgun.aim-enemy { transform: rotate(0deg) scaleX(-1); }
-    #shotgun.aim-player { transform: rotate(0deg) scaleX(1); }
-    #shotgun.idle { transform: rotate(-10deg) scaleX(-1); }
+    .gun-wrap.aim-enemy { transform: scaleX(-1) rotate(0deg); }
+    .gun-wrap.aim-player { transform: scaleX(1) rotate(0deg); }
+    .gun-wrap.idle { transform: scaleX(-1) rotate(-10deg); }
+
+    .gun-wrap.spinning {
+      animation: gunSpin 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes gunSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(360deg) scale(1.1); }
+      100% { transform: rotate(720deg) scale(1); }
+    }
+
+    .gun-wrap.recoil-enemy { animation: recoilLeft 0.22s ease-out; }
+    .gun-wrap.recoil-player { animation: recoilRight 0.22s ease-out; }
+    @keyframes recoilLeft {
+      0% { transform: scaleX(-1) translateX(0) rotate(0deg); }
+      35% { transform: scaleX(-1) translateX(-14px) rotate(-12deg); }
+      100% { transform: scaleX(-1) translateX(0) rotate(0deg); }
+    }
+    @keyframes recoilRight {
+      0% { transform: scaleX(1) translateX(0) rotate(0deg); }
+      35% { transform: scaleX(1) translateX(-14px) rotate(-12deg); }
+      100% { transform: scaleX(1) translateX(0) rotate(0deg); }
+    }
+
+    #shotgun { width: 136px; height: 54px; overflow: visible; }
+
+    /* Tia lửa & viên đạn bay */
+    .muzzle {
+      position: absolute;
+      right: -14px;
+      top: 12px;
+      width: 28px;
+      height: 22px;
+      background: radial-gradient(circle, #fff 10%, #fbbf24 45%, #ef4444 80%, transparent 100%);
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .muzzle.boom { animation: muzzleFlash 0.16s ease-out; }
+    @keyframes muzzleFlash {
+      0% { opacity: 1; transform: scale(1.2); }
+      100% { opacity: 0; transform: scale(0.3); }
+    }
+
+    .bullet {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 18px;
+      height: 6px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, transparent, #fbbf24, #ffffff);
+      box-shadow: 0 0 12px #fbbf24;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .bullet.fly-enemy { animation: flyLeft 0.22s linear forwards; }
+    .bullet.fly-player { animation: flyRight 0.22s linear forwards; }
+    @keyframes flyLeft {
+      0% { opacity: 1; transform: translate(-20px, -50%); }
+      100% { opacity: 0; transform: translate(-260px, -50%); }
+    }
+    @keyframes flyRight {
+      0% { opacity: 1; transform: translate(20px, -50%); }
+      100% { opacity: 0; transform: translate(260px, -50%); }
+    }
 
     .table {
       background: #120f1a;
@@ -216,6 +294,8 @@
       margin-top: 14px;
       font-size: 12px;
       color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
     }
     .shake { animation: shake 0.25s; }
     @keyframes shake {
@@ -223,11 +303,74 @@
       25% { transform: translateX(-6px); }
       75% { transform: translateX(6px); }
     }
+
+    /* Shop Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 3, 10, 0.78);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .skin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .skin-card {
+      background: #120f1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .skin-card.equipped { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(168,85,247,0.3); }
+    .skin-preview { width: 100%; height: 42px; display: flex; justify-content: center; align-items: center; }
+    .skin-name { font-size: 13px; font-weight: 600; }
+    .skin-btn {
+      width: 100%;
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #231c33;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .skin-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .skin-btn.buy { background: var(--accent-dim); border-color: transparent; color: #fff; }
+    .skin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
     @media (max-width: 600px) {
       .stage { grid-template-columns: 1fr; }
-      .gun-zone { order: 2; padding: 6px 0; }
+      .gun-zone { order: 2; }
       .fighter.player { order: 3; }
       .fighter.enemy { order: 1; }
+      .skin-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -239,12 +382,14 @@
         <span>Vòng <b id="roundNum">1</b></span>
         <span>Chuỗi <b id="streakNum">0</b></span>
         <span>Tiền <b id="cashNum">$0</b></span>
+        <button class="btn-sm" id="shopBtn">Shop Skin</button>
         <button class="btn-sm" id="muteBtn">Âm: Bật (M)</button>
       </div>
     </div>
 
     <div class="stage">
       <div class="flash" id="flash"></div>
+      <div class="bullet" id="bullet"></div>
 
       <div class="fighter enemy" id="enemyCard">
         <svg class="avatar" viewBox="0 0 100 100" fill="none">
@@ -268,14 +413,17 @@
       </div>
 
       <div class="gun-zone">
-        <svg id="shotgun" class="idle" viewBox="0 0 140 50" fill="none">
-          <path d="M8 32 L38 22 L42 30 L12 44 Z" fill="#5c3a21" stroke="#3b2312" stroke-width="1.5"/>
-          <rect x="36" y="18" width="42" height="12" rx="2" fill="#3a3347" stroke="#64587a" stroke-width="1.5"/>
-          <rect x="78" y="17" width="52" height="7" rx="1.5" fill="#524a63"/>
-          <rect x="78" y="25" width="38" height="4" rx="1" fill="#2e2938"/>
-          <rect x="82" y="24" width="22" height="8" rx="2" fill="#70472a"/>
-          <circle cx="131" cy="20.5" r="2" fill="#ef4444" opacity="0.6"/>
-        </svg>
+        <div class="gun-wrap idle" id="gunWrap">
+          <svg id="shotgun" viewBox="0 0 140 50" fill="none">
+            <path id="gStock" d="M8 32 L38 22 L42 30 L12 44 Z" fill="#5c3a21" stroke="#3b2312" stroke-width="1.5"/>
+            <rect id="gBody" x="36" y="18" width="42" height="12" rx="2" fill="#3a3347" stroke="#64587a" stroke-width="1.5"/>
+            <rect id="gBarrel" x="78" y="17" width="52" height="7" rx="1.5" fill="#524a63"/>
+            <rect id="gUnder" x="78" y="25" width="38" height="4" rx="1" fill="#2e2938"/>
+            <rect id="gPump" x="82" y="24" width="22" height="8" rx="2" fill="#70472a"/>
+            <circle id="gTip" cx="131" cy="20.5" r="2" fill="#ef4444" opacity="0.8"/>
+          </svg>
+          <div class="muzzle" id="muzzle"></div>
+        </div>
         <span style="font-size:11px; color:var(--muted)" id="turnText">Lượt cậu</span>
       </div>
 
@@ -313,6 +461,20 @@
     </div>
   </div>
 
+  <!-- Modal Shop Skin -->
+  <div class="modal-bg" id="shopModal">
+    <div class="modal">
+      <div class="modal-head">
+        <b>Shop Skin Súng</b>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:13px;color:var(--muted)">Tiền: <b id="shopCash" style="color:var(--text)">$0</b></span>
+          <button class="btn-sm" id="closeShopBtn">Đóng</button>
+        </div>
+      </div>
+      <div class="skin-grid" id="skinGrid"></div>
+    </div>
+  </div>
+
   <script>
     const ITEM_LIST = [
       { id: 'glass', name: 'Kính lúp' },
@@ -321,6 +483,37 @@
       { id: 'beer', name: 'Bia' },
       { id: 'smoke', name: 'Thuốc (+1 HP)' }
     ];
+
+    const SKINS = [
+      {
+        id: 'default', name: 'Gỗ Mặc Định', price: 0,
+        stock: '#5c3a21', stroke: '#3b2312', body: '#3a3347', bodyStroke: '#64587a',
+        barrel: '#524a63', under: '#2e2938', pump: '#70472a', tip: '#ef4444'
+      },
+      {
+        id: 'neon_purple', name: 'Tím Neon', price: 200,
+        stock: '#2e1065', stroke: '#7e22ce', body: '#1e1b4b', bodyStroke: '#a855f7',
+        barrel: '#9333ea', under: '#3b0764', pump: '#c084fc', tip: '#e879f9'
+      },
+      {
+        id: 'glacier', name: 'Băng Giá', price: 400,
+        stock: '#0c4a6e', stroke: '#38bdf8', body: '#164e63', bodyStroke: '#7dd3fc',
+        barrel: '#bae6fd', under: '#0284c7', pump: '#38bdf8', tip: '#e0f2fe'
+      },
+      {
+        id: 'gold', name: 'Vàng Hoàng Kim', price: 700,
+        stock: '#451a03', stroke: '#d97706', body: '#92400e', bodyStroke: '#fbbf24',
+        barrel: '#f59e0b', under: '#78350f', pump: '#fde047', tip: '#fef08a'
+      },
+      {
+        id: 'bloodmoon', name: 'Huyết Nguyệt', price: 1000,
+        stock: '#1f090d', stroke: '#991b1b', body: '#450a0a', bodyStroke: '#ef4444',
+        barrel: '#b91c1c', under: '#2b0608', pump: '#f87171', tip: '#fca5a5'
+      }
+    ];
+
+    let ownedSkins = JSON.parse(localStorage.getItem('bm_owned_skins') || '["default"]');
+    let equippedSkin = localStorage.getItem('bm_equipped_skin') || 'default';
 
     let state = {
       round: 1,
@@ -373,6 +566,80 @@
       localStorage.setItem('bm_streak', state.streak);
     }
 
+    function applySkin() {
+      const s = SKINS.find(x => x.id === equippedSkin) || SKINS[0];
+      $('gStock').setAttribute('fill', s.stock);
+      $('gStock').setAttribute('stroke', s.stroke);
+      $('gBody').setAttribute('fill', s.body);
+      $('gBody').setAttribute('stroke', s.bodyStroke);
+      $('gBarrel').setAttribute('fill', s.barrel);
+      $('gUnder').setAttribute('fill', s.under);
+      $('gPump').setAttribute('fill', s.pump);
+      $('gTip').setAttribute('fill', s.tip);
+    }
+
+    function renderShop() {
+      $('shopCash').textContent = `$${state.cash}`;
+      $('skinGrid').innerHTML = SKINS.map(s => {
+        const owned = ownedSkins.includes(s.id);
+        const eq = equippedSkin === s.id;
+        return `
+          <div class="skin-card ${eq ? 'equipped' : ''}">
+            <div class="skin-preview">
+              <svg viewBox="0 0 140 50" width="110" height="40" fill="none">
+                <path d="M8 32 L38 22 L42 30 L12 44 Z" fill="${s.stock}" stroke="${s.stroke}" stroke-width="1.5"/>
+                <rect x="36" y="18" width="42" height="12" rx="2" fill="${s.body}" stroke="${s.bodyStroke}" stroke-width="1.5"/>
+                <rect x="78" y="17" width="52" height="7" rx="1.5" fill="${s.barrel}"/>
+                <rect x="78" y="25" width="38" height="4" rx="1" fill="${s.under}"/>
+                <rect x="82" y="24" width="22" height="8" rx="2" fill="${s.pump}"/>
+                <circle cx="131" cy="20.5" r="2" fill="${s.tip}"/>
+              </svg>
+            </div>
+            <div class="skin-name">${s.name}</div>
+            ${eq
+              ? `<button class="skin-btn" disabled>Đang dùng</button>`
+              : owned
+                ? `<button class="skin-btn" onclick="equipSkin('${s.id}')">Trang bị</button>`
+                : `<button class="skin-btn buy" ${state.cash < s.price ? 'disabled' : ''} onclick="buySkin('${s.id}')">Mua ($${s.price})</button>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buySkin(id) {
+      const s = SKINS.find(x => x.id === id);
+      if (!s || ownedSkins.includes(id) || state.cash < s.price) return;
+      state.cash -= s.price;
+      ownedSkins.push(id);
+      equippedSkin = id;
+      saveStats();
+      localStorage.setItem('bm_owned_skins', JSON.stringify(ownedSkins));
+      localStorage.setItem('bm_equipped_skin', equippedSkin);
+      beep(660, 0.14);
+      applySkin();
+      renderShop();
+      render();
+    }
+
+    function equipSkin(id) {
+      if (!ownedSkins.includes(id)) return;
+      equippedSkin = id;
+      localStorage.setItem('bm_equipped_skin', equippedSkin);
+      beep(480, 0.08);
+      applySkin();
+      renderShop();
+    }
+
+    function spinGun() {
+      const gw = $('gunWrap');
+      gw.className = 'gun-wrap spinning';
+      beep(340, 0.12);
+      setTimeout(() => {
+        if (gw.classList.contains('spinning')) gw.className = 'gun-wrap idle';
+      }, 650);
+    }
+
     function loadShells() {
       const total = 4 + Math.min(state.round, 4);
       const liveCount = Math.max(1, Math.min(total - 1, Math.floor(total / 2) + (Math.random() < 0.4 ? 1 : 0)));
@@ -393,7 +660,7 @@
         if (state.pItems.length < 4) state.pItems.push(randItem());
         if (state.eItems.length < 4) state.eItems.push(randItem());
       }
-      beep(200, 0.08);
+      spinGun();
       log(`Nạp băng mới: <b>${liveCount} đạn thật</b>, <b>${blankCount} đạn giả</b>.`);
     }
 
@@ -408,7 +675,6 @@
       state.playerCuffed = false;
       state.turn = 'player';
       state.busy = false;
-      $('shotgun').className = 'idle';
       loadShells();
       render();
     }
@@ -523,8 +789,15 @@
     function fire(shooter, target) {
       if (state.shells.length === 0) loadShells();
       state.busy = true;
-      $('shotgun').className = target === 'enemy' ? 'aim-enemy' : 'aim-player';
+      const gw = $('gunWrap');
+      gw.className = 'gun-wrap spinning';
 
+      // Quay súng xong thì chĩa vào mục tiêu
+      setTimeout(() => {
+        gw.className = target === 'enemy' ? 'gun-wrap aim-enemy' : 'gun-wrap aim-player';
+      }, 420);
+
+      // Bắn đạn + giật nòng + tia lửa
       setTimeout(() => {
         const live = state.shells.shift();
         const dmg = state.sawed ? 2 : 1;
@@ -533,8 +806,22 @@
         state.knownShell = null;
 
         sfxShot(live);
+        gw.classList.remove('recoil-enemy', 'recoil-player');
+        void gw.offsetWidth;
+        gw.classList.add(target === 'enemy' ? 'recoil-enemy' : 'recoil-player');
+
         if (live) {
-          flashHit(target);
+          const m = $('muzzle');
+          m.classList.remove('boom');
+          void m.offsetWidth;
+          m.classList.add('boom');
+
+          const b = $('bullet');
+          b.classList.remove('fly-enemy', 'fly-player');
+          void b.offsetWidth;
+          b.classList.add(target === 'enemy' ? 'fly-enemy' : 'fly-player');
+
+          setTimeout(() => flashHit(target), 80);
           if (target === 'enemy') state.eHp -= dmg;
           else state.pHp -= dmg;
         }
@@ -549,12 +836,12 @@
           setTimeout(() => {
             loadShells();
             advanceTurn(shooter, target, live);
-          }, 700);
+          }, 750);
         } else {
-          setTimeout(() => advanceTurn(shooter, target, live), 700);
+          setTimeout(() => advanceTurn(shooter, target, live), 750);
         }
         render();
-      }, 280);
+      }, 720);
     }
 
     function advanceTurn(shooter, target, live) {
@@ -583,65 +870,4 @@
     }
 
     function enemyAI() {
-      if (state.eHp <= 0 || state.pHp <= 0) return;
-
-      const smokeIdx = state.eItems.indexOf('smoke');
-      if (smokeIdx !== -1 && state.eHp < state.maxHp) {
-        state.eItems.splice(smokeIdx, 1);
-        state.eHp++;
-        log('Đối thủ hồi <b>+1 HP</b>.');
-        render();
-        return setTimeout(enemyAI, 650);
-      }
-
-      const glassIdx = state.eItems.indexOf('glass');
-      if (glassIdx !== -1 && state.knownShell === null) {
-        state.eItems.splice(glassIdx, 1);
-        state.knownShell = state.shells[0];
-        log('Đối thủ vừa soi kính lúp.');
-        render();
-        return setTimeout(enemyAI, 650);
-      }
-
-      const liveCount = state.shells.filter(Boolean).length;
-      const probLive = state.knownShell !== null ? (state.knownShell ? 1 : 0) : (liveCount / state.shells.length);
-
-      const cuffIdx = state.eItems.indexOf('cuff');
-      if (cuffIdx !== -1 && !state.playerCuffed) {
-        state.eItems.splice(cuffIdx, 1);
-        state.playerCuffed = true;
-        log('Đối thủ còng tay cậu.');
-        render();
-        return setTimeout(enemyAI, 650);
-      }
-
-      const sawIdx = state.eItems.indexOf('saw');
-      if (sawIdx !== -1 && !state.sawed && probLive >= 0.6) {
-        state.eItems.splice(sawIdx, 1);
-        state.sawed = true;
-        log('Đối thủ cưa nòng súng.');
-        render();
-        return setTimeout(enemyAI, 650);
-      }
-
-      const target = probLive >= 0.5 ? 'player' : 'enemy';
-      fire('enemy', target);
-    }
-
-    $('shootEnemyBtn').onclick = () => { if (state.turn === 'player' && !state.busy) fire('player', 'enemy'); };
-    $('shootSelfBtn').onclick = () => { if (state.turn === 'player' && !state.busy) fire('player', 'player'); };
-    $('restartBtn').onclick = () => startRound(1);
-    $('muteBtn').onclick = () => { state.muted = !state.muted; render(); };
-
-    window.addEventListener('keydown', e => {
-      if (e.key === 'm' || e.key === 'M') { state.muted = !state.muted; render(); return; }
-      if (state.turn !== 'player' || state.busy) return;
-      if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') fire('player', 'enemy');
-      else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') fire('player', 'player');
-      else if (['1','2','3','4'].includes(e.key)) usePlayerItem(Number(e.key) - 1);
-    });
-
-    startRound(1);
-  </script>
-</body>
-</html>
+      if
