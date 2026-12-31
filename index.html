@@ -233,6 +233,7 @@
     .badge.cuff { background: #1e293b; color: #cbd5e1; border-color: #64748b; }
     .badge.saw { background: rgba(239,68,68,0.2); color: #fca5a5; border-color: #ef4444; animation: pulseBadge 0.9s infinite; }
     .badge.dead { background: #3f1515; color: #fca5a5; border-color: #7f1d1d; }
+    .badge.revive { background: rgba(249,115,22,0.22); color: #fdba74; border-color: #f97316; }
     @keyframes pulseBadge { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
     .items { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; min-height: 26px; margin-top: 5px; }
@@ -370,13 +371,14 @@
       border: 1px solid var(--border); border-radius: 16px; padding: 18px;
       box-shadow: 0 28px 80px rgba(0,0,0,0.9);
     }
+    .modal.small { max-width: 380px; }
     .modal-head {
       display: flex; justify-content: space-between; align-items: center;
       border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; gap: 8px;
     }
     .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
     .tab-btn {
-      padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 7px; border: 1px solid var(--border);
       background: #110d1b; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 600;
     }
     .tab-btn.active { border-color: var(--accent); color: var(--text); background: rgba(168,85,247,0.2); }
@@ -400,6 +402,9 @@
     .skin-btn.buy { background: var(--accent-dim); border-color: transparent; color: #fff; }
     .skin-btn.preview { flex: 0 0 auto; padding: 6px 9px; background: #171224; color: var(--muted); }
     .skin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Target picker */
+    .target-list { display: flex; flex-direction: column; gap: 8px; }
 
     /* Case */
     .case-window {
@@ -462,7 +467,7 @@
     <div class="top-bar">
       <div class="brand">
         <h1>BUCKSHOT MAYHEM</h1>
-        <span class="sub-ver">v4</span>
+        <span class="sub-ver">v5</span>
       </div>
       <div class="stats">
         <span>Vòng <b id="roundNum">1</b></span>
@@ -509,6 +514,17 @@
     </div>
   </div>
 
+  <!-- Modal chọn mục tiêu (Còng / Hàn Băng / Cướp đồ) -->
+  <div class="modal-bg" id="targetModal">
+    <div class="modal small">
+      <div class="modal-head">
+        <b id="targetModalTitle">Chọn mục tiêu</b>
+        <button class="btn-sm" id="closeTargetBtn">Hủy</button>
+      </div>
+      <div class="target-list" id="targetList"></div>
+    </div>
+  </div>
+
   <!-- Modal Online 2-4 người -->
   <div class="modal-bg" id="onlineModal">
     <div class="modal">
@@ -551,6 +567,7 @@
       <div class="tabs">
         <button class="tab-btn active" data-tab="skin">Skin súng</button>
         <button class="tab-btn" data-tab="char">Nhân vật</button>
+        <button class="tab-btn" data-tab="blank">Đạn rỗng</button>
         <button class="tab-btn" data-tab="hit">Trúng đạn</button>
         <button class="tab-btn" data-tab="finisher">Kết liễu</button>
       </div>
@@ -578,14 +595,13 @@
   </div>
 
   <script>
-    const EVENT_GOLD_MULT = 1;
-
     const ITEM_LIST = [
       { id: 'glass', name: 'Kính lúp' },
       { id: 'saw', name: 'Cưa nòng' },
       { id: 'cuff', name: 'Còng tay' },
       { id: 'beer', name: 'Bia' },
-      { id: 'smoke', name: 'Thuốc (+1)' }
+      { id: 'smoke', name: 'Thuốc (+1)' },
+      { id: 'steal', name: 'Cướp đồ' }
     ];
 
     const RARITY_COLOR = { common: '#3b82f6', rare: '#a855f7', epic: '#ef4444', legend: '#fbbf24' };
@@ -594,16 +610,17 @@
     const SKINS = [
       { id: 'default', name: 'Gỗ Mặc Định', price: 0, rarity: 'common', stock: '#613c21', stroke: '#3b2312', body: '#363042', bodyStroke: '#64587a', barrel: '#5a526b', under: '#282332', pump: '#7a4b29', tip: '#ef4444', accent: '#94a3b8', glow: 'none' },
       { id: 'neon_purple', name: 'Tím Neon', price: 200, rarity: 'rare', stock: '#2e1065', stroke: '#7e22ce', body: '#1e1b4b', bodyStroke: '#a855f7', barrel: '#9333ea', under: '#3b0764', pump: '#c084fc', tip: '#e879f9', accent: '#d8b4fe', glow: 'drop-shadow(0 0 10px rgba(168,85,247,0.65))' },
+      { id: 'sakura', name: 'Hoa Anh Đào', price: 360, rarity: 'rare', stock: '#831843', stroke: '#f472b6', body: '#4a044e', bodyStroke: '#fbcfe8', barrel: '#f9a8d4', under: '#9d174d', pump: '#fdf2f8', tip: '#fb7185', accent: '#fce7f3', glow: 'drop-shadow(0 0 11px rgba(244,114,182,0.72))' },
       { id: 'glacier', name: 'Băng Giá', price: 400, rarity: 'rare', stock: '#0c4a6e', stroke: '#38bdf8', body: '#164e63', bodyStroke: '#7dd3fc', barrel: '#bae6fd', under: '#0284c7', pump: '#38bdf8', tip: '#e0f2fe', accent: '#e0f2fe', glow: 'drop-shadow(0 0 10px rgba(56,189,248,0.65))' },
       { id: 'toxic', name: 'Độc Lục Bảo', price: 450, rarity: 'rare', stock: '#052e16', stroke: '#22c55e', body: '#14532d', bodyStroke: '#4ade80', barrel: '#16a34a', under: '#064e3b', pump: '#86efac', tip: '#bef264', accent: '#86efac', glow: 'drop-shadow(0 0 11px rgba(74,222,128,0.7))' },
       { id: 'cyber_pink', name: 'Cyber Hồng', price: 500, rarity: 'epic', stock: '#3b0764', stroke: '#ec4899', body: '#1e1b4b', bodyStroke: '#f472b6', barrel: '#db2777', under: '#06b6d4', pump: '#67e8f9', tip: '#fdf2f8', accent: '#22d3ee', glow: 'drop-shadow(0 0 12px rgba(236,72,153,0.78))' },
       { id: 'void', name: 'Hư Không', price: 550, rarity: 'epic', stock: '#0b0614', stroke: '#9333ea', body: '#0f071f', bodyStroke: '#c084fc', barrel: '#1e1036', under: '#090312', pump: '#a855f7', tip: '#f0abfc', accent: '#c084fc', glow: 'drop-shadow(0 0 12px rgba(192,132,252,0.82))' },
       { id: 'pearl', name: 'Ngọc Trai Đêm', price: 650, rarity: 'epic', stock: '#1e293b', stroke: '#e2e8f0', body: '#334155', bodyStroke: '#f8fafc', barrel: '#cbd5e1', under: '#475569', pump: '#f1f5f9', tip: '#38bdf8', accent: '#f8fafc', glow: 'drop-shadow(0 0 12px rgba(226,232,240,0.68))' },
       { id: 'gold', name: 'Vàng Hoàng Kim', price: 700, rarity: 'legend', stock: '#451a03', stroke: '#d97706', body: '#92400e', bodyStroke: '#fbbf24', barrel: '#f59e0b', under: '#78350f', pump: '#fde047', tip: '#fef08a', accent: '#fde047', glow: 'drop-shadow(0 0 13px rgba(251,191,36,0.8))' },
+      { id: 'phoenix_gun', name: 'Xích Phượng', price: 880, rarity: 'legend', stock: '#431407', stroke: '#f97316', body: '#7c2d12', bodyStroke: '#fbbf24', barrel: '#ea580c', under: '#290c04', pump: '#fde047', tip: '#fef08a', accent: '#fb923c', glow: 'drop-shadow(0 0 14px rgba(249,115,22,0.88))' },
       { id: 'bloodmoon', name: 'Huyết Nguyệt', price: 1000, rarity: 'legend', stock: '#1f090d', stroke: '#991b1b', body: '#450a0a', bodyStroke: '#ef4444', barrel: '#b91c1c', under: '#2b0608', pump: '#f87171', tip: '#fca5a5', accent: '#f87171', glow: 'drop-shadow(0 0 13px rgba(239,68,68,0.82))' }
     ];
 
-    // 6 Nhân vật kèm chỉ số & kỹ năng
     const CHAR_SKINS = [
       { id: 'char_default', name: 'Cơ Bản', price: 0, rarity: 'common', bg: '#1b132b', ring: '#7e22ce', coat: '#25163d', trim: '#c084fc', skin: '#dfd4f0', hair: '#171026', eye: '#9333ea', style: 'normal',
         hpBonus: 0, goldBonus: 0, skillType: 'passive_glass', skillName: 'Tầm Mắt', skillDesc: 'Đầu vòng tặng 1 Kính lúp' },
@@ -612,11 +629,20 @@
       { id: 'char_demon', name: 'Ác Quỷ Đỏ', price: 500, rarity: 'epic', bg: '#22090e', ring: '#ef4444', coat: '#3b0712', trim: '#f97316', skin: '#3b2630', hair: '#1a0509', eye: '#ef4444', style: 'horns',
         hpBonus: 1, goldBonus: 0.2, skillType: 'passive_gold', skillName: 'Huyết Khí', skillDesc: '+1 HP • +20% vàng thắng vòng' },
       { id: 'char_frost', name: 'Băng Thần', price: 550, rarity: 'epic', bg: '#082032', ring: '#38bdf8', coat: '#0c4a6e', trim: '#bae6fd', skin: '#e0f2fe', hair: '#7dd3fc', eye: '#38bdf8', style: 'crown',
-        hpBonus: 0, goldBonus: 0, skillType: 'freeze', skillName: 'Hàn Băng', skillDesc: 'Chủ động: Còng đối thủ kế tiếp (1 lần/vòng)' },
+        hpBonus: 0, goldBonus: 0, skillType: 'freeze', skillName: 'Hàn Băng', skillDesc: 'Chủ động: Chỉ định khóa lượt 1 người' },
       { id: 'char_gold', name: 'Hoàng Kim', price: 850, rarity: 'legend', bg: '#2a1805', ring: '#fbbf24', coat: '#451a03', trim: '#fde047', skin: '#fef3c7', hair: '#92400e', eye: '#fbbf24', style: 'crown',
-        hpBonus: 1, goldBonus: 0, skillType: 'heal', skillName: 'Linh Đan', skillDesc: '+1 HP • Chủ động: Hồi 1 HP (1 lần/vòng)' },
+        hpBonus: 1, goldBonus: 0, skillType: 'heal', skillName: 'Linh Đan', skillDesc: '+1 HP • Chủ động: Hồi 1 HP' },
       { id: 'char_ghost', name: 'Bóng Ma Hư Không', price: 950, rarity: 'legend', bg: '#0b0414', ring: '#e879f9', coat: '#05020a', trim: '#e879f9', skin: '#1e1530', hair: '#090312', eye: '#f0abfc', style: 'dealer',
-        hpBonus: 1, goldBonus: 0, skillType: 'eject', skillName: 'Hoán Đạn', skillDesc: '+1 HP • Chủ động: Loại bỏ 1 viên đạn (1 lần/vòng)' }
+        hpBonus: 1, goldBonus: 0, skillType: 'eject', skillName: 'Hoán Đạn', skillDesc: '+1 HP • Chủ động: Tống 1 viên đạn' },
+      { id: 'char_phoenix', name: 'Phượng Hoàng', price: 1200, rarity: 'legend', bg: '#2c0d04', ring: '#f97316', coat: '#7c2d12', trim: '#fde047', skin: '#ffedd5', hair: '#ea580c', eye: '#fbbf24', style: 'phoenix',
+        hpBonus: 0, goldBonus: 0, skillType: 'passive_revive', skillName: 'Niết Bàn', skillDesc: 'Nội tại: Hồi sinh 1 lần với 1 HP' }
+    ];
+
+    const BLANK_FX = [
+      { id: 'blank_default', name: 'Khói Mù', rarity: 'common', color: '#93c5fd', price: 0, desc: 'Làn khói xanh nhạt' },
+      { id: 'blank_confetti', name: 'Pháo Tiệc', rarity: 'rare', color: '#f472b6', price: 280, desc: 'Bắn giấy màu confetti' },
+      { id: 'blank_sakura', name: 'Hoa Anh Đào', rarity: 'rare', color: '#f9a8d4', price: 320, desc: 'Cánh hoa đào bay lượn' },
+      { id: 'blank_spark', name: 'Tia Chớp Xịt', rarity: 'epic', color: '#a855f7', price: 420, desc: 'Tia sét tím nhỏ phụt nòng' }
     ];
 
     const HIT_FX = [
@@ -626,7 +652,8 @@
       { id: 'hit_swordqi', name: 'Kiếm Khí Thanh Phong', rarity: 'epic', color: '#10b981', price: 480, desc: 'Tu tiên • Kiếm khí xanh ngọc' },
       { id: 'hit_fire', name: 'Mưa Lửa', rarity: 'epic', color: '#f97316', price: 500, desc: 'Lửa cuộn + tàn rơi' },
       { id: 'hit_talisman', name: 'Hỏa Linh Phù', rarity: 'epic', color: '#f59e0b', price: 560, desc: 'Tu tiên • Linh trận lửa' },
-      { id: 'hit_slash', name: 'Chém Bóng Tối', rarity: 'epic', color: '#ec4899', price: 600, desc: 'Vết chém chữ X' }
+      { id: 'hit_slash', name: 'Chém Bóng Tối', rarity: 'epic', color: '#ec4899', price: 600, desc: 'Vết chém chữ X' },
+      { id: 'hit_dragon', name: 'Hắc Long Trảo', rarity: 'legend', color: '#c084fc', price: 780, desc: 'Ba vết trảo + sét tím' }
     ];
 
     const FINISHERS = [
@@ -635,13 +662,15 @@
       { id: 'fin_swords', name: 'Vạn Kiếm Quy Tông', rarity: 'legend', color: '#34d399', price: 820 },
       { id: 'fin_thunder', name: 'Cửu Thiên Lôi Kiếp', rarity: 'legend', color: '#38bdf8', price: 880 },
       { id: 'fin_gold', name: 'Kim Đan Bạo Liệt', rarity: 'legend', color: '#fbbf24', price: 920 },
+      { id: 'fin_phoenix', name: 'Phượng Hoàng Phần Thiên', rarity: 'legend', color: '#f97316', price: 1050 },
       { id: 'fin_eclipse', name: 'Nguyệt Thực Tím', rarity: 'legend', color: '#e879f9', price: 1100 }
     ];
 
     const CASE_POOL = [
       ...SKINS.filter(s => s.id !== 'default').map(s => ({ ...s, kind: 'skin', kindLabel: 'Skin súng', weight: s.rarity === 'legend' ? 5 : s.rarity === 'epic' ? 10 : 22 })),
       ...CHAR_SKINS.filter(c => c.id !== 'char_default').map(c => ({ ...c, kind: 'char', kindLabel: 'Nhân vật', weight: c.rarity === 'legend' ? 5 : c.rarity === 'epic' ? 11 : 22 })),
-      ...HIT_FX.filter(h => h.id !== 'hit_default').map(h => ({ ...h, kind: 'hit', kindLabel: 'Trúng đạn', weight: h.rarity === 'epic' ? 11 : 22 })),
+      ...BLANK_FX.filter(b => b.id !== 'blank_default').map(b => ({ ...b, kind: 'blank', kindLabel: 'Đạn rỗng', weight: b.rarity === 'epic' ? 12 : 24 })),
+      ...HIT_FX.filter(h => h.id !== 'hit_default').map(h => ({ ...h, kind: 'hit', kindLabel: 'Trúng đạn', weight: h.rarity === 'legend' ? 6 : h.rarity === 'epic' ? 11 : 22 })),
       ...FINISHERS.filter(f => f.id !== 'fin_default').map(f => ({ ...f, kind: 'finisher', kindLabel: 'Kết liễu', weight: f.rarity === 'legend' ? 5 : 11 }))
     ];
 
@@ -650,41 +679,28 @@
       const underW = sawed ? 30 : 54;
       const tipX = sawed ? 132 : 166;
       return `
-        <!-- Buttpad -->
         <path d="M8 29 L13 28 L17 48 L11 49 Z" fill="#181224" stroke="#0f0b18" stroke-width="1"/>
-        <!-- Stock -->
         <path d="M13 28 L49 23 L52 33 L17 48 Z" fill="${s.stock}" stroke="${s.stroke}" stroke-width="1.4" stroke-linejoin="round"/>
-        <!-- Grip highlight -->
         <path d="M40 31 L50 32 L45 45 L38 43 Z" fill="${s.stock}" stroke="${s.stroke}" stroke-width="1.2"/>
-        <!-- Trigger guard & trigger -->
         <path d="M51 33 Q58 43 66 33" stroke="${s.bodyStroke}" stroke-width="1.8" fill="none"/>
         <path d="M58 33 L56 38" stroke="${s.accent}" stroke-width="1.6" stroke-linecap="round"/>
-        <!-- Receiver -->
         <path d="M48 18 L96 18 L99 22 L99 31 L93 33 L49 33 Z" fill="${s.body}" stroke="${s.bodyStroke}" stroke-width="1.4" stroke-linejoin="round"/>
-        <!-- Top rail -->
         <rect x="53" y="16" width="40" height="2.4" rx="1" fill="${s.bodyStroke}"/>
-        <!-- Ejection port -->
         <rect x="65" y="21" width="18" height="6" rx="1.2" fill="#0d0914" stroke="${s.accent}" stroke-width="0.8"/>
         <line x1="69" y1="24" x2="79" y2="24" stroke="${s.accent}" stroke-width="1.2" opacity="0.65"/>
-        <!-- Barrel -->
         <rect x="98" y="18.5" width="${barrelW}" height="6.8" rx="1.2" fill="${s.barrel}" stroke="${s.bodyStroke}" stroke-width="0.9"/>
-        <!-- Heat shield vents -->
         <g stroke="#0d0914" stroke-width="1.2" opacity="0.55">
           <line x1="106" y1="19.5" x2="106" y2="24.2"/><line x1="112" y1="19.5" x2="112" y2="24.2"/>
           <line x1="118" y1="19.5" x2="118" y2="24.2"/><line x1="124" y1="19.5" x2="124" y2="24.2"/>
           ${sawed ? '' : '<line x1="130" y1="19.5" x2="130" y2="24.2"/><line x1="136" y1="19.5" x2="136" y2="24.2"/><line x1="142" y1="19.5" x2="142" y2="24.2"/><line x1="148" y1="19.5" x2="148" y2="24.2"/>'}
         </g>
-        <!-- Magazine tube -->
         <rect x="98" y="26.5" width="${underW}" height="4.8" rx="1.2" fill="${s.under}"/>
-        <!-- Pump forend -->
         <rect x="101" y="25.2" width="27" height="8.5" rx="2.4" fill="${s.pump}" stroke="${s.stroke}" stroke-width="1.1"/>
         <g stroke="#0d0914" stroke-width="1" opacity="0.45">
           <line x1="106" y1="26" x2="106" y2="33"/><line x1="111" y1="26" x2="111" y2="33"/>
           <line x1="116" y1="26" x2="116" y2="33"/><line x1="121" y1="26" x2="121" y2="33"/>
         </g>
-        <!-- Barrel clamp -->
         ${sawed ? '' : `<rect x="148" y="18.5" width="4" height="13.5" rx="1" fill="${s.bodyStroke}"/>`}
-        <!-- Front bead sight -->
         <circle cx="${tipX}" cy="17.6" r="2.2" fill="${s.tip}"/>
         ${sawed ? `<rect x="130" y="17.5" width="4" height="14" rx="1" fill="#fb923c"><animate attributeName="opacity" values="1;0.4;1" dur="0.4s" repeatCount="indefinite"/></rect>` : ''}
       `;
@@ -694,6 +710,8 @@
       const c = CHAR_SKINS.find(x => x.id === charId) || CHAR_SKINS[0];
       const horns = c.style === 'horns'
         ? `<path d="M30 30 L22 14 L38 24 Z" fill="${c.eye}"/><path d="M70 30 L78 14 L62 24 Z" fill="${c.eye}"/>` : '';
+      const wings = c.style === 'phoenix'
+        ? `<path d="M12 68 Q4 40 24 28 Q20 48 30 62 Z" fill="#f97316" opacity="0.9"/><path d="M88 68 Q96 40 76 28 Q80 48 70 62 Z" fill="#f97316" opacity="0.9"/><path d="M36 22 L43 10 L50 20 L57 10 L64 22 Z" fill="#fde047"/>` : '';
       const crown = c.style === 'crown'
         ? `<path d="M32 25 L36 13 L45 21 L50 10 L55 21 L64 13 L68 25 Z" fill="${c.trim}" stroke="${c.bg}" stroke-width="1"/>` : '';
       const eyes = c.style === 'visor'
@@ -707,6 +725,7 @@
       return `
         <svg class="avatar ${extraClass}" viewBox="0 0 100 100" fill="none">
           <circle cx="50" cy="50" r="46" fill="${c.bg}" stroke="${c.ring}" stroke-width="2.2"/>
+          ${wings}
           <path d="M18 92 C23 66, 77 66, 82 92 Z" fill="${c.coat}"/>
           <path d="M35 68 L50 86 L65 68" stroke="${c.trim}" stroke-width="2" fill="none"/>
           ${horns}
@@ -718,11 +737,13 @@
 
     function getCharDef(charId) { return CHAR_SKINS.find(c => c.id === charId) || CHAR_SKINS[0]; }
 
-    // Inventory & Stats (giữ key cũ)
+    // Inventory & Stats
     let ownedSkins = JSON.parse(localStorage.getItem('bm_owned_skins') || '["default"]');
     let equippedSkin = localStorage.getItem('bm_equipped_skin') || 'default';
     let ownedChars = JSON.parse(localStorage.getItem('bm_owned_chars') || '["char_default"]');
     let equippedChar = localStorage.getItem('bm_equipped_char') || 'char_default';
+    let ownedBlanks = JSON.parse(localStorage.getItem('bm_owned_blanks') || '["blank_default"]');
+    let equippedBlank = localStorage.getItem('bm_equipped_blank') || 'blank_default';
     let ownedHits = JSON.parse(localStorage.getItem('bm_owned_hits') || '["hit_default"]');
     let equippedHit = localStorage.getItem('bm_equipped_hit') || 'hit_default';
     let ownedFinishers = JSON.parse(localStorage.getItem('bm_owned_finishers') || '["fin_default"]');
@@ -732,7 +753,7 @@
     let state = {
       round: 1,
       baseMaxHp: 3,
-      players: [], // { id, name, hp, maxHp, items, cuffed, charSkin, isBot, alive, skillUsed }
+      players: [], // { id, name, hp, maxHp, items, cuffed, charSkin, gunSkin, blankFx, isBot, alive, skillUsed, revived }
       turnIdx: 0,
       shells: [],
       guestShellMeta: { count: 0, live: 0, blank: 0 },
@@ -751,7 +772,7 @@
     let previewing = false;
     let gameTimers = [];
 
-    const PEER_PREFIX = 'bm4-heof-';
+    const PEER_PREFIX = 'bm5-heof-';
     let peer = null, isOnline = false, isHost = false, mySeatId = 0, hostConn = null;
     let guestConns = {}, lobbyPlayers = [], currentRoomCode = '', matchStarted = false;
 
@@ -777,6 +798,8 @@
       localStorage.setItem('bm_equipped_skin', equippedSkin);
       localStorage.setItem('bm_owned_chars', JSON.stringify(ownedChars));
       localStorage.setItem('bm_equipped_char', equippedChar);
+      localStorage.setItem('bm_owned_blanks', JSON.stringify(ownedBlanks));
+      localStorage.setItem('bm_equipped_blank', equippedBlank);
       localStorage.setItem('bm_owned_hits', JSON.stringify(ownedHits));
       localStorage.setItem('bm_equipped_hit', equippedHit);
       localStorage.setItem('bm_owned_finishers', JSON.stringify(ownedFinishers));
@@ -834,10 +857,14 @@
       else if (id === 'cuff') { beep(1800, 0.07, 'square', 0.09, 900); setTimeout(() => beep(1400, 0.08, 'square', 0.1, 600), 90); }
       else if (id === 'beer') { beep(320, 0.08, 'triangle', 0.14, 720); setTimeout(playRackSound, 110); }
       else if (id === 'smoke') { beep(440, 0.24, 'sine', 0.1, 660); setTimeout(() => beep(660, 0.28, 'sine', 0.09, 880), 90); }
+      else if (id === 'steal') { beep(520, 0.09, 'sawtooth', 0.11, 880); setTimeout(() => beep(880, 0.11, 'triangle', 0.1, 1180), 80); }
     }
     function playFinisherSound(id) {
       if (id === 'fin_swords') {
         for (let i = 0; i < 6; i++) setTimeout(() => beep(1100 + i * 160, 0.14, 'sawtooth', 0.09, 420), i * 55);
+      } else if (id === 'fin_phoenix') {
+        playNoiseBurst(0.85, 2800, 180, 0.4, 'lowpass');
+        [330, 440, 587, 784].forEach((f, i) => setTimeout(() => beep(f, 0.45, 'sawtooth', 0.12, f * 1.4), i * 70));
       } else if (id === 'fin_thunder') {
         playNoiseBurst(0.95, 3600, 120, 0.44, 'lowpass'); beep(980, 0.11, 'sawtooth', 0.2, 220);
         setTimeout(() => playNoiseBurst(0.7, 2200, 90, 0.36, 'lowpass'), 140);
@@ -878,7 +905,6 @@
       return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2 };
     }
 
-    // FIX: súng không còn bị ngược khi quay sang trái (|deg| > 90 => scaleY(-1))
     function aimGunAt(seatId) {
       const g = getCenter($('gunWrap')), t = getCenter(seatEl(seatId));
       const ang = Math.atan2(t.y - g.y, t.x - g.x);
@@ -945,7 +971,7 @@
       const mx = p.gx + Math.cos(p.ang) * (state.sawed ? 48 : 74), my = p.gy + Math.sin(p.ang) * (state.sawed ? 48 : 74);
       specials.push({ type: 'lasersight', x1: mx, y1: my, x2: p.tx, y2: p.ty, color: state.sawed ? '#fb923c' : '#ef4444', life: 0, maxLife: 0.36 });
     }
-    function playMuzzleBlast(seatId, live, sawed) {
+    function playMuzzleBlast(seatId, live, sawed, blankFxId = 'blank_default') {
       const p = aimGunAt(seatId);
       const mx = p.gx + Math.cos(p.ang) * (sawed ? 48 : 74), my = p.gy + Math.sin(p.ang) * (sawed ? 48 : 74);
       if (live) {
@@ -955,14 +981,54 @@
         spawnParticleBurst(mx, my, 12, { baseAngle: p.ang, spread: 1.0, minSpeed: 28, maxSpeed: 100, colors: ['#94a3b8', '#64748b', '#475569'], shape: 'smoke', gravity: -42, drag: 0.94, minSize: 7, maxSize: 18, minLife: 0.45, maxLife: 0.95 });
         tracers.push({ x1: mx, y1: my, x2: p.tx, y2: p.ty, color: sawed ? '#fb923c' : '#fbbf24', coreColor: '#fff', life: 0, maxLife: 0.22, width: sawed ? 7 : 5 });
       } else {
-        spawnParticleBurst(mx, my, 8, { baseAngle: p.ang, spread: 0.85, minSpeed: 20, maxSpeed: 72, colors: ['#93c5fd', '#94a3b8'], shape: 'smoke', gravity: -32, minSize: 5, maxSize: 12, minLife: 0.3, maxLife: 0.6 });
+        triggerBlankFX(mx, my, p.ang, blankFxId);
       }
+    }
+
+    function triggerBlankFX(mx, my, ang, fxId = equippedBlank) {
+      if (fxId === 'blank_confetti') {
+        beep(520, 0.08, 'triangle', 0.12, 920);
+        setTimeout(() => beep(780, 0.09, 'sine', 0.1, 1180), 40);
+        spawnParticleBurst(mx, my, 36, {
+          baseAngle: ang, spread: 1.05, minSpeed: 90, maxSpeed: 310,
+          colors: ['#f472b6', '#fde047', '#38bdf8', '#34d399', '#a855f7', '#fb923c'],
+          shape: 'confetti', gravity: 190, drag: 0.95, minSize: 4, maxSize: 8, minLife: 0.65, maxLife: 1.25
+        });
+      } else if (fxId === 'blank_sakura') {
+        beep(660, 0.18, 'sine', 0.09, 880);
+        spawnParticleBurst(mx, my, 24, {
+          baseAngle: ang, spread: 1.15, minSpeed: 65, maxSpeed: 210,
+          colors: ['#fce7f3', '#fbcfe8', '#f9a8d4', '#f472b6'],
+          shape: 'petal', gravity: 58, drag: 0.96, minSize: 5, maxSize: 9, minLife: 0.75, maxLife: 1.35
+        });
+      } else if (fxId === 'blank_spark') {
+        beep(840, 0.1, 'sawtooth', 0.09, 280);
+        addLightning(mx, my, mx + Math.cos(ang) * 90, my + Math.sin(ang) * 90, '#a855f7', '#f5d0fe', 2.5, 2, 0.25);
+        spawnParticleBurst(mx, my, 16, { baseAngle: ang, spread: 0.9, minSpeed: 90, maxSpeed: 240, colors: ['#e879f9', '#a855f7', '#fff'], shape: 'spark', gravity: 120, minLife: 0.2, maxLife: 0.45 });
+      } else {
+        spawnParticleBurst(mx, my, 8, { baseAngle: ang, spread: 0.85, minSpeed: 20, maxSpeed: 72, colors: ['#93c5fd', '#94a3b8'], shape: 'smoke', gravity: -32, minSize: 5, maxSize: 12, minLife: 0.3, maxLife: 0.6 });
+      }
+    }
+
+    function triggerReviveFX(seatId) {
+      const t = getCenter(seatEl(seatId));
+      applyScreenFlash('#fb923c', 0.5, 220); pulseVignette('fire', 750);
+      specials.push({ type: 'formation', x: t.x, y: t.y, r: 78, color: '#fbbf24', life: 0, maxLife: 1.0 });
+      rings.push({ x: t.x, y: t.y, r: 8, maxR: 135, color: '#f97316', life: 0, maxLife: 0.55, width: 5 });
+      spawnParticleBurst(t.x, t.y, 40, { colors: ['#fef08a', '#fbbf24', '#f97316', '#ef4444'], shape: 'ember', minSpeed: 85, maxSpeed: 290, gravity: -110, minLife: 0.55, maxLife: 1.15 });
+      spawnFloatText(seatId, 'NIẾT BÀN +1', '#fde047', 22);
+      [440, 554, 659, 880].forEach((f, i) => setTimeout(() => beep(f, 0.28, 'triangle', 0.12), i * 60));
     }
 
     function triggerHitFX(seatId, fxId = equippedHit) {
       const card = seatEl(seatId), t = getCenter(card), g = getCenter($('gunWrap'));
       if (card) { card.classList.remove('hit'); void card.offsetWidth; card.classList.add('hit'); }
-      if (fxId === 'hit_swordqi') {
+      if (fxId === 'hit_dragon') {
+        applyScreenFlash('#a855f7', 0.42, 150); pulseVignette('purple', 540);
+        [-22, 0, 22].forEach(off => specials.push({ type: 'slash', x: t.x + off, y: t.y, angle: -0.78, len: 138, color: off === 0 ? '#e879f9' : '#7e22ce', life: 0, maxLife: 0.4 }));
+        addLightning(t.x - 45, t.y - 60, t.x + 40, t.y + 55, '#c084fc', '#fff', 3.2, 2, 0.36);
+        spawnParticleBurst(t.x, t.y, 32, { colors: ['#f5d0fe', '#c084fc', '#7e22ce', '#1e1b4b'], shape: 'spark', minSpeed: 100, maxSpeed: 340, gravity: 110 });
+      } else if (fxId === 'hit_swordqi') {
         applyScreenFlash('#34d399', 0.35, 140); pulseVignette('jade', 520);
         specials.push({ type: 'slash', x: t.x, y: t.y, angle: -0.45, len: 165, color: '#34d399', life: 0, maxLife: 0.4 });
         specials.push({ type: 'slash', x: t.x, y: t.y, angle: 0.2, len: 130, color: '#a7f3d0', life: 0, maxLife: 0.34 });
@@ -1001,24 +1067,23 @@
       shakeStage(true);
     }
 
-    // Đã bỏ hoàn toàn banner chữ hiện lên khi kết liễu
     function triggerFinisher(seatId, finId = equippedFinisher) {
       const f = FINISHERS.find(x => x.id === finId) || FINISHERS[0];
       const t = getCenter(seatEl(seatId));
       playFinisherSound(f.id); shakeStage(true);
 
-      if (f.id === 'fin_swords') {
+      if (f.id === 'fin_phoenix') {
+        applyScreenFlash('#fb923c', 0.6, 260); pulseVignette('fire', 950);
+        specials.push({ type: 'formation', x: t.x, y: t.y, r: 108, color: '#f97316', life: 0, maxLife: 1.4 });
+        specials.push({ type: 'sunburst', x: t.x, y: t.y, rot: 0, color: '#fb923c', life: 0, maxLife: 1.4 });
+        rings.push({ x: t.x, y: t.y, r: 10, maxR: 210, color: '#fbbf24', life: 0, maxLife: 0.65, width: 6 });
+        spawnParticleBurst(t.x, t.y, 60, { colors: ['#fef08a', '#fbbf24', '#f97316', '#ef4444'], shape: 'ember', minSpeed: 95, maxSpeed: 390, gravity: -130, minLife: 0.65, maxLife: 1.35 });
+      } else if (f.id === 'fin_swords') {
         applyScreenFlash('#6ee7b7', 0.45, 220); pulseVignette('jade', 900);
         specials.push({ type: 'formation', x: t.x, y: t.y, r: 96, color: '#34d399', life: 0, maxLife: 1.35 });
         for (let k = 0; k < 14; k++) {
-          const ang = (k / 14) * Math.PI * 2 + Math.random() * 0.2;
-          const dist = 160 + Math.random() * 90;
-          specials.push({
-            type: 'flysword',
-            sx: t.x + Math.cos(ang) * dist, sy: t.y + Math.sin(ang) * dist,
-            tx: t.x, ty: t.y, color: k % 2 === 0 ? '#6ee7b7' : '#fbbf24',
-            delay: k * 0.03, life: 0, maxLife: 0.55
-          });
+          const ang = (k / 14) * Math.PI * 2 + Math.random() * 0.2, dist = 160 + Math.random() * 90;
+          specials.push({ type: 'flysword', sx: t.x + Math.cos(ang) * dist, sy: t.y + Math.sin(ang) * dist, tx: t.x, ty: t.y, color: k % 2 === 0 ? '#6ee7b7' : '#fbbf24', delay: k * 0.03, life: 0, maxLife: 0.55 });
         }
         setTimeout(() => {
           rings.push({ x: t.x, y: t.y, r: 8, maxR: 190, color: '#34d399', life: 0, maxLife: 0.6, width: 5 });
@@ -1082,16 +1147,11 @@
           ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
           ctx.setLineDash([]); ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(s.x2, s.y2, 5 + (1 - p) * 4, 0, Math.PI * 2); ctx.fill();
         } else if (s.type === 'formation') {
-          // Trận pháp tu tiên xoay tròn (bát quái / linh trận)
-          ctx.translate(s.x, s.y);
-          ctx.rotate(p * Math.PI * 1.6);
-          ctx.globalAlpha = Math.sin(p * Math.PI) * 0.9;
-          ctx.strokeStyle = s.color; ctx.shadowColor = s.color; ctx.shadowBlur = 16;
-          ctx.lineWidth = 2.4;
+          ctx.translate(s.x, s.y); ctx.rotate(p * Math.PI * 1.6); ctx.globalAlpha = Math.sin(p * Math.PI) * 0.9;
+          ctx.strokeStyle = s.color; ctx.shadowColor = s.color; ctx.shadowBlur = 16; ctx.lineWidth = 2.4;
           const R = s.r * (0.65 + p * 0.45);
           ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
           ctx.beginPath(); ctx.arc(0, 0, R * 0.78, 0, Math.PI * 2); ctx.stroke();
-          // Ngôi sao 6 cánh lồng nhau
           for (let tri = 0; tri < 2; tri++) {
             ctx.beginPath();
             for (let k = 0; k < 3; k++) {
@@ -1101,26 +1161,18 @@
             }
             ctx.closePath(); ctx.stroke();
           }
-          // 8 vạch bát quái
           for (let k = 0; k < 8; k++) {
             const a = (k / 8) * Math.PI * 2;
-            ctx.beginPath();
-            ctx.moveTo(Math.cos(a) * R * 0.84, Math.sin(a) * R * 0.84);
-            ctx.lineTo(Math.cos(a) * R * 0.96, Math.sin(a) * R * 0.96);
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * 0.84, Math.sin(a) * R * 0.84); ctx.lineTo(Math.cos(a) * R * 0.96, Math.sin(a) * R * 0.96); ctx.stroke();
           }
         } else if (s.type === 'flysword') {
           const ease = 1 - Math.pow(1 - p, 2);
-          const x = s.sx + (s.tx - s.sx) * ease;
-          const y = s.sy + (s.ty - s.sy) * ease;
-          const ang = Math.atan2(s.ty - s.sy, s.tx - s.sx);
-          ctx.translate(x, y); ctx.rotate(ang);
+          const x = s.sx + (s.tx - s.sx) * ease, y = s.sy + (s.ty - s.sy) * ease;
+          ctx.translate(x, y); ctx.rotate(Math.atan2(s.ty - s.sy, s.tx - s.sx));
           ctx.globalAlpha = p < 0.85 ? 1 : (1 - p) / 0.15;
           ctx.fillStyle = s.color; ctx.shadowColor = s.color; ctx.shadowBlur = 14;
-          // Lưỡi phi kiếm + chuôi
           ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(-10, -4.5); ctx.lineTo(-10, 4.5); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.fillRect(-16, -1.6, 26, 3.2);
-          ctx.fillStyle = '#fbbf24'; ctx.fillRect(-11, -7, 3, 14);
+          ctx.fillStyle = '#fff'; ctx.fillRect(-16, -1.6, 26, 3.2); ctx.fillStyle = '#fbbf24'; ctx.fillRect(-11, -7, 3, 14);
         } else if (s.type === 'sunburst') {
           ctx.translate(s.x, s.y); s.rot += dt * 1.5; ctx.rotate(s.rot); ctx.globalAlpha = Math.sin(p * Math.PI) * 0.55; ctx.fillStyle = s.color;
           for (let k = 0; k < 12; k++) { ctx.rotate((Math.PI * 2) / 12); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-14, -270); ctx.lineTo(14, -270); ctx.closePath(); ctx.fill(); }
@@ -1181,6 +1233,7 @@
         ctx.save(); ctx.globalAlpha = Math.max(0, pt.shape === 'smoke' ? (1 - p) * 0.36 : 1 - p);
         ctx.translate(pt.x, pt.y); ctx.rotate(pt.rot); ctx.fillStyle = pt.color;
         if (pt.shape === 'shard') { ctx.shadowColor = pt.color; ctx.shadowBlur = 6; ctx.beginPath(); ctx.moveTo(0, -pt.size); ctx.lineTo(pt.size * 0.6, 0); ctx.lineTo(0, pt.size); ctx.lineTo(-pt.size * 0.6, 0); ctx.closePath(); ctx.fill(); }
+        else if (pt.shape === 'confetti') { ctx.fillRect(-pt.size, -pt.size * 0.45, pt.size * 2, pt.size * 0.9); }
         else if (pt.shape === 'spark') { const w = pt.size * 2.2; ctx.shadowColor = pt.color; ctx.shadowBlur = 8; ctx.fillRect(-w / 2, -pt.size * 0.32, w, pt.size * 0.64); }
         else if (pt.shape === 'petal') { ctx.beginPath(); ctx.ellipse(0, 0, pt.size, pt.size * 0.45, 0, 0, Math.PI * 2); ctx.fill(); }
         else if (pt.shape === 'smoke') { ctx.beginPath(); ctx.arc(0, 0, pt.size * (0.8 + p * 1.4), 0, Math.PI * 2); ctx.fill(); }
@@ -1209,10 +1262,28 @@
       requestAnimationFrame(animateFX);
     }
 
-    function applySkin() {
-      const s = SKINS.find(x => x.id === equippedSkin) || SKINS[0];
+    // Tới lượt ai thì hiện skin súng người đó
+    function applySkin(overrideSkinId = null) {
+      const turnPlayer = state.players[state.turnIdx];
+      const useId = overrideSkinId || (turnPlayer ? (turnPlayer.id === mySeatId ? equippedSkin : (turnPlayer.gunSkin || 'default')) : equippedSkin);
+      const s = SKINS.find(x => x.id === useId) || SKINS[0];
       $('shotgun').innerHTML = buildShotgunSVG(s, state.sawed);
       $('shotgun').style.filter = s.glow || 'none';
+    }
+
+    // ---------- TARGET PICKER MODAL ----------
+    function openTargetPicker(title, candidates, onPick) {
+      $('targetModalTitle').textContent = title;
+      $('targetList').innerHTML = candidates.map(p =>
+        `<button class="btn btn-enemy" style="padding:10px" data-tid="${p.id}">${p.name} (${p.hp} HP • ${p.items.length} đồ)</button>`
+      ).join('');
+      $('targetList').querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          $('targetModal').classList.remove('open');
+          onPick(Number(btn.dataset.tid));
+        };
+      });
+      $('targetModal').classList.add('open');
     }
 
     // ---------- MULTIPLAYER 2–4 PLAYERS ----------
@@ -1251,12 +1322,22 @@
       const live = state.shells.filter(Boolean).length;
       broadcast({ type: 'state', round: state.round, baseMaxHp: state.baseMaxHp, players: state.players, turnIdx: state.turnIdx, sawed: state.sawed, shellCount: state.shells.length, liveCount: live, blankCount: state.shells.length - live });
     }
+    function syncCosmeticsToNet() {
+      if (!isOnline) return;
+      if (isHost) {
+        if (lobbyPlayers[0]) { lobbyPlayers[0].charSkin = equippedChar; lobbyPlayers[0].gunSkin = equippedSkin; lobbyPlayers[0].blankFx = equippedBlank; }
+        if (state.players[0]) { state.players[0].charSkin = equippedChar; state.players[0].gunSkin = equippedSkin; state.players[0].blankFx = equippedBlank; }
+        broadcastState();
+      } else if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'cosmetics', charSkin: equippedChar, gunSkin: equippedSkin, blankFx: equippedBlank });
+      }
+    }
 
     function createRoom() {
       leaveRoom(false);
       isHost = true; isOnline = true; mySeatId = 0; matchStarted = false;
       currentRoomCode = makeCode();
-      lobbyPlayers = [{ id: 0, name: myNick(), charSkin: equippedChar, peerId: 'HOST' }];
+      lobbyPlayers = [{ id: 0, name: myNick(), charSkin: equippedChar, gunSkin: equippedSkin, blankFx: equippedBlank, peerId: 'HOST' }];
       $('roomCodeText').textContent = currentRoomCode; $('hostRoomInfo').style.display = 'block';
       updateRosterUI(); updateModeUI(); setOnlineStatus('Đang tạo phòng...');
       peer = new Peer(PEER_PREFIX + currentRoomCode);
@@ -1267,16 +1348,20 @@
           if (data.type === 'hello') {
             const seatId = lobbyPlayers.length;
             guestConns[c.peer] = { conn: c, seatId };
-            lobbyPlayers.push({ id: seatId, name: (data.name || `Khách ${seatId}`).slice(0, 12), charSkin: data.charSkin || 'char_default', peerId: c.peer });
+            lobbyPlayers.push({ id: seatId, name: (data.name || `Khách ${seatId}`).slice(0, 12), charSkin: data.charSkin || 'char_default', gunSkin: data.gunSkin || 'default', blankFx: data.blankFx || 'blank_default', peerId: c.peer });
             c.send({ type: 'welcome', seatId, lobby: lobbyPlayers });
             broadcast({ type: 'lobby', lobby: lobbyPlayers });
             updateRosterUI(); setOnlineStatus(`Đã có ${lobbyPlayers.length}/4 người trong phòng.`);
+          } else if (data.type === 'cosmetics') {
+            const g = guestConns[c.peer]; if (!g) return;
+            const lp = lobbyPlayers[g.seatId]; if (lp) { lp.charSkin = data.charSkin || lp.charSkin; lp.gunSkin = data.gunSkin || lp.gunSkin; lp.blankFx = data.blankFx || lp.blankFx; }
+            const pl = state.players[g.seatId]; if (pl) { pl.charSkin = data.charSkin || pl.charSkin; pl.gunSkin = data.gunSkin || pl.gunSkin; pl.blankFx = data.blankFx || pl.blankFx; render(); broadcastState(); }
           } else if (data.type === 'action' && matchStarted) {
             const g = guestConns[c.peer];
             if (!g || state.turnIdx !== g.seatId || state.busy) return;
-            if (data.action === 'fire') fire(g.seatId, data.targetId, true, data.hitFx, data.finisherFx);
-            else if (data.action === 'item') useItemBySeat(g.seatId, data.idx);
-            else if (data.action === 'skill') useSkillBySeat(g.seatId);
+            if (data.action === 'fire') fire(g.seatId, data.targetId, true, data.hitFx, data.finisherFx, data.blankFx);
+            else if (data.action === 'item') useItemBySeat(g.seatId, data.idx, data.targetId);
+            else if (data.action === 'skill') useSkillBySeat(g.seatId, data.targetId);
           } else if (data.type === 'restart' && matchStarted) startMultiRound(1);
         });
         c.on('close', () => {
@@ -1306,7 +1391,7 @@
       peer = new Peer();
       peer.on('open', () => {
         hostConn = peer.connect(PEER_PREFIX + code);
-        hostConn.on('open', () => hostConn.send({ type: 'hello', name: myNick(), charSkin: equippedChar }));
+        hostConn.on('open', () => hostConn.send({ type: 'hello', name: myNick(), charSkin: equippedChar, gunSkin: equippedSkin, blankFx: equippedBlank }));
         hostConn.on('data', data => {
           if (data.type === 'full') { setOnlineStatus('Phòng đã đủ 4 người hoặc đã bắt đầu.'); leaveRoom(false); }
           else if (data.type === 'welcome') { isOnline = true; mySeatId = data.seatId; lobbyPlayers = data.lobby; updateRosterUI(); updateModeUI(); setOnlineStatus(`Đã vào phòng ${code}! Đợi chủ phòng bấm Bắt đầu.`); }
@@ -1326,11 +1411,13 @@
             render(); const first = $('shellsView').firstElementChild; if (first) first.classList.add('scan-fx');
           } else if (data.type === 'shot_fx') {
             state.playerKnowsCurrent = null;
-            playShotFXOnly(data.shooterId, data.targetId, data.live, data.dmg, data.sawed, data.hitFx, data.isKill, data.finFx);
+            playShotFXOnly(data.shooterId, data.targetId, data.live, data.dmg, data.sawed, data.hitFx, data.isKill, data.finFx, data.blankFx, data.revived);
           } else if (data.type === 'item_fx') {
             playItemSound(data.itemId);
             if (data.itemId === 'beer') spawnCasing(data.live);
             else if (data.itemId === 'smoke') spawnFloatText(data.seatId, '+1 HP', '#34d399', 20);
+            else if (data.itemId === 'cuff') spawnFloatText(data.seatId, 'BỊ CÒNG', '#cbd5e1', 17);
+            else if (data.itemId === 'steal') spawnFloatText(data.seatId, 'BỊ CƯỚP', '#fbbf24', 17);
           } else if (data.type === 'log') log(data.msg);
           else if (data.type === 'reward' && data.seatId === mySeatId) {
             state.cash += data.amount; state.wins += 1; state.streak += 1; saveStats(); render();
@@ -1360,11 +1447,11 @@
     }
 
     // ---------- GAME SETUP ----------
-    function makePlayerObj(id, name, charSkin, isBot, baseHp) {
+    function makePlayerObj(id, name, charSkin, gunSkin, blankFx, isBot, baseHp) {
       const cd = getCharDef(charSkin);
       const maxHp = baseHp + (cd.hpBonus || 0);
       const items = cd.skillType === 'passive_glass' ? ['glass'] : [];
-      return { id, name, hp: maxHp, maxHp, items, cuffed: false, charSkin, isBot, alive: true, skillUsed: false };
+      return { id, name, hp: maxHp, maxHp, items, cuffed: false, charSkin, gunSkin: gunSkin || 'default', blankFx: blankFx || 'blank_default', isBot, alive: true, skillUsed: false, revived: false };
     }
 
     function startSoloRound(roundNum) {
@@ -1373,8 +1460,8 @@
       state.round = roundNum;
       state.baseMaxHp = roundNum === 1 ? 3 : roundNum === 2 ? 4 : 5;
       state.players = [
-        makePlayerObj(0, 'Cậu', equippedChar, false, state.baseMaxHp),
-        makePlayerObj(1, 'Đối thủ', 'char_ghost', true, state.baseMaxHp)
+        makePlayerObj(0, 'Cậu', equippedChar, equippedSkin, equippedBlank, false, state.baseMaxHp),
+        makePlayerObj(1, 'Đối thủ', 'char_ghost', 'bloodmoon', 'blank_spark', true, state.baseMaxHp)
       ];
       state.turnIdx = 0; state.busy = false; state.sawed = false;
       $('stage').classList.remove('tension', 'dark-void');
@@ -1385,7 +1472,7 @@
       clearGameTimers();
       state.round = roundNum;
       state.baseMaxHp = lobbyPlayers.length >= 3 ? 3 : (roundNum === 1 ? 3 : 4);
-      state.players = lobbyPlayers.map((lp, idx) => makePlayerObj(idx, lp.name, lp.charSkin || 'char_default', false, state.baseMaxHp));
+      state.players = lobbyPlayers.map((lp, idx) => makePlayerObj(idx, lp.name, lp.charSkin || 'char_default', lp.gunSkin || 'default', lp.blankFx || 'blank_default', false, state.baseMaxHp));
       state.turnIdx = 0; state.busy = false; state.sawed = false;
       $('stage').classList.remove('tension', 'dark-void');
       loadShells(); updateModeUI(); render(true); broadcastState();
@@ -1420,7 +1507,8 @@
     // ---------- RENDER ----------
     function renderSeatHTML(p) {
       const isMe = p.id === mySeatId;
-      const cd = getCharDef(isMe ? equippedChar : p.charSkin);
+      const useChar = isMe ? equippedChar : p.charSkin;
+      const cd = getCharDef(useChar);
       const isTurn = state.turnIdx === p.id && !state.busy && p.alive;
       const classes = ['fighter', isMe ? 'player' : 'enemy', isTurn ? 'active' : '', p.hp === 1 && p.alive ? 'low-hp' : '', !p.alive ? 'defeated' : ''].join(' ');
       const hpMax = p.maxHp || state.baseMaxHp;
@@ -1431,15 +1519,16 @@
       const isActiveSkill = ['scan', 'freeze', 'heal', 'eject'].includes(cd.skillType);
       const skillHTML = (isMe && isActiveSkill)
         ? `<button class="skill-btn" ${state.turnIdx !== mySeatId || state.busy || !p.alive || p.skillUsed ? 'disabled' : ''} onclick="useLocalSkill()">Kỹ năng: ${cd.skillName}${p.skillUsed ? ' (Đã dùng)' : ''}</button>`
-        : `<div class="char-sub">${cd.skillName}</div>`;
+        : `<div class="char-sub">${cd.skillName}${cd.skillType === 'passive_revive' && !p.revived ? ' (Sẵn sàng)' : ''}</div>`;
       return `
         <div class="${classes}" id="seat-${p.id}">
-          ${buildAvatarSVG(isMe ? equippedChar : p.charSkin)}
+          ${buildAvatarSVG(useChar)}
           <div class="fighter-name">
             <span>${p.name}${isMe ? ' (Bạn)' : ''}</span>
             ${!p.alive ? '<span class="badge dead">LOẠI</span>' : ''}
             ${p.cuffed ? '<span class="badge cuff">CÒNG</span>' : ''}
             ${isTurn && state.sawed ? '<span class="badge saw">X2</span>' : ''}
+            ${cd.skillType === 'passive_revive' && p.revived ? '<span class="badge revive">ĐÃ HỒI SINH</span>' : ''}
           </div>
           <div class="hp">${hpStr}</div>
           <div class="items">${itemsHTML}</div>
@@ -1504,11 +1593,23 @@
     // ---------- SKILLS ----------
     function useLocalSkill() {
       if (state.turnIdx !== mySeatId || state.busy) return;
-      if (isOnline && !isHost) { hostConn.send({ type: 'action', action: 'skill' }); return; }
-      useSkillBySeat(mySeatId);
+      const me = state.players[mySeatId];
+      const cd = getCharDef(equippedChar);
+      if (cd.skillType === 'freeze') {
+        const enemies = state.players.filter(p => p.id !== mySeatId && p.alive);
+        if (enemies.length > 1) {
+          return openTargetPicker('Chọn người bị Hàn Băng', enemies, tid => sendSkill(tid));
+        }
+        return sendSkill(enemies[0]?.id);
+      }
+      sendSkill(null);
+    }
+    function sendSkill(targetId) {
+      if (isOnline && !isHost) { hostConn.send({ type: 'action', action: 'skill', targetId }); return; }
+      useSkillBySeat(mySeatId, targetId);
     }
 
-    function useSkillBySeat(seatId) {
+    function useSkillBySeat(seatId, targetId = null) {
       const p = state.players[seatId];
       if (!p || !p.alive || p.skillUsed) return;
       const cd = getCharDef(p.charSkin);
@@ -1528,15 +1629,15 @@
         }
       } else if (cd.skillType === 'freeze') {
         playItemSound('cuff');
-        let next = (seatId + 1) % state.players.length;
-        for (let k = 0; k < state.players.length; k++) {
-          if (state.players[next].alive && next !== seatId) break;
-          next = (next + 1) % state.players.length;
+        let tid = targetId;
+        if (tid === null || !state.players[tid]?.alive || tid === seatId) {
+          const fallback = state.players.find(x => x.alive && x.id !== seatId);
+          tid = fallback ? fallback.id : seatId;
         }
-        state.players[next].cuffed = true;
-        spawnFloatText(next, 'ĐÓNG BĂNG', '#38bdf8', 17);
-        const msg = `<b>${p.name}</b> dùng <b>Hàn Băng</b> khóa lượt <b>${state.players[next].name}</b>.`;
-        log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'cuff', seatId: next }); }
+        state.players[tid].cuffed = true;
+        spawnFloatText(tid, 'ĐÓNG BĂNG', '#38bdf8', 17);
+        const msg = `<b>${p.name}</b> dùng <b>Hàn Băng</b> khóa lượt <b>${state.players[tid].name}</b>.`;
+        log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'cuff', seatId: tid }); }
       } else if (cd.skillType === 'heal') {
         playItemSound('smoke');
         p.hp = Math.min(p.maxHp || state.baseMaxHp, p.hp + 1);
@@ -1559,11 +1660,31 @@
     // ---------- ITEMS ----------
     function useLocalItem(idx) {
       if (state.turnIdx !== mySeatId || state.busy) return;
-      if (isOnline && !isHost) { hostConn.send({ type: 'action', action: 'item', idx }); return; }
-      useItemBySeat(mySeatId, idx);
+      const p = state.players[mySeatId];
+      const id = p.items[idx]; if (!id) return;
+      if (id === 'cuff') {
+        const enemies = state.players.filter(x => x.id !== mySeatId && x.alive);
+        if (enemies.length > 1) {
+          return openTargetPicker('Chọn người muốn Còng', enemies, tid => sendItem(idx, tid));
+        }
+        return sendItem(idx, enemies[0]?.id);
+      }
+      if (id === 'steal') {
+        const enemies = state.players.filter(x => x.id !== mySeatId && x.alive && x.items.length > 0);
+        if (enemies.length === 0) { log('Chẳng ai còn đồ để cướp đâu.'); return; }
+        if (enemies.length > 1) {
+          return openTargetPicker('Chọn người muốn Cướp đồ', enemies, tid => sendItem(idx, tid));
+        }
+        return sendItem(idx, enemies[0].id);
+      }
+      sendItem(idx, null);
+    }
+    function sendItem(idx, targetId) {
+      if (isOnline && !isHost) { hostConn.send({ type: 'action', action: 'item', idx, targetId }); return; }
+      useItemBySeat(mySeatId, idx, targetId);
     }
 
-    function useItemBySeat(seatId, idx) {
+    function useItemBySeat(seatId, idx, targetId = null) {
       const p = state.players[seatId];
       if (!p || !p.alive) return;
       const id = p.items[idx]; if (!id) return;
@@ -1583,51 +1704,61 @@
         state.sawed = true; spawnFloatText(seatId, 'CƯA X2!', '#fb923c', 18);
         const msg = `<b>${p.name}</b> cưa nòng súng (x2 sát thương).`;
         log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'saw', seatId }); }
-        render();
       } else if (id === 'cuff') {
-        let next = (seatId + 1) % state.players.length;
-        for (let k = 0; k < state.players.length; k++) {
-          if (state.players[next].alive && next !== seatId) break;
-          next = (next + 1) % state.players.length;
+        let tid = targetId;
+        if (tid === null || !state.players[tid]?.alive || tid === seatId) {
+          const fallback = state.players.find(x => x.alive && x.id !== seatId);
+          tid = fallback ? fallback.id : seatId;
         }
-        state.players[next].cuffed = true; spawnFloatText(next, 'BỊ CÒNG', '#cbd5e1', 17);
-        const msg = `<b>${p.name}</b> còng tay <b>${state.players[next].name}</b>.`;
-        log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'cuff', seatId: next }); }
-        render();
+        state.players[tid].cuffed = true; spawnFloatText(tid, 'BỊ CÒNG', '#cbd5e1', 17);
+        const msg = `<b>${p.name}</b> còng tay <b>${state.players[tid].name}</b>.`;
+        log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'cuff', seatId: tid }); }
+      } else if (id === 'steal') {
+        const target = (targetId !== null && state.players[targetId]?.alive && state.players[targetId].items.length > 0)
+          ? state.players[targetId]
+          : state.players.find(x => x.id !== seatId && x.alive && x.items.length > 0);
+        if (target) {
+          const ri = Math.floor(Math.random() * target.items.length);
+          const stolen = target.items.splice(ri, 1)[0];
+          if (p.items.length < 4) p.items.push(stolen);
+          spawnFloatText(target.id, 'BỊ CƯỚP', '#fbbf24', 17);
+          const msg = `<b>${p.name}</b> cướp <b>${itemName(stolen)}</b> của <b>${target.name}</b>!`;
+          log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'steal', seatId: target.id }); }
+        }
       } else if (id === 'beer') {
         const out = state.shells.shift(); state.playerKnowsCurrent = null; state.knownShell = null; spawnCasing(out);
         const msg = `<b>${p.name}</b> uống bia, văng ra <b>${out ? 'ĐẠN THẬT' : 'ĐẠN GIẢ'}</b>.`;
         log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'beer', live: out }); }
         if (state.shells.length === 0) loadShells();
-        render();
       } else if (id === 'smoke') {
         p.hp = Math.min(p.maxHp || state.baseMaxHp, p.hp + 1);
         const card = seatEl(seatId); if (card) { card.classList.add('heal-pulse'); setTimeout(() => card.classList.remove('heal-pulse'), 580); }
         spawnFloatText(seatId, '+1 HP', '#34d399', 20);
         const msg = `<b>${p.name}</b> hồi <b>+1 HP</b>.`;
         log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'smoke', seatId }); }
-        render();
       }
-      broadcastState();
+      render(); broadcastState();
     }
 
     // ---------- COMBAT ----------
     function fireLocal(targetId) {
       if (state.turnIdx !== mySeatId || state.busy) return;
-      if (isOnline && !isHost) { hostConn.send({ type: 'action', action: 'fire', targetId, hitFx: equippedHit, finisherFx: equippedFinisher }); return; }
-      fire(mySeatId, targetId, false, equippedHit, equippedFinisher);
+      if (isOnline && !isHost) { hostConn.send({ type: 'action', action: 'fire', targetId, hitFx: equippedHit, finisherFx: equippedFinisher, blankFx: equippedBlank }); return; }
+      fire(mySeatId, targetId, false, equippedHit, equippedFinisher, equippedBlank);
     }
 
-    function playShotFXOnly(shooterId, targetId, live, dmg, sawed, hitFx, isKill, finFx) {
+    function playShotFXOnly(shooterId, targetId, live, dmg, sawed, hitFx, isKill, finFx, blankFx, revived) {
       state.busy = true; $('stage').classList.add('tension'); playHeartbeat();
       queueTimer(() => { aimGunAt(targetId); playLaserLock(targetId); }, 420);
       queueTimer(() => {
-        $('stage').classList.remove('tension'); playShotSound(live, sawed); spawnCasing(live); playMuzzleBlast(targetId, live, sawed);
+        $('stage').classList.remove('tension'); playShotSound(live, sawed); spawnCasing(live);
+        playMuzzleBlast(targetId, live, sawed, blankFx || 'blank_default');
         if (live) {
           setTimeout(() => {
             triggerHitFX(targetId, hitFx || equippedHit);
             spawnFloatText(targetId, `-${dmg} HP`, dmg > 1 ? '#fb923c' : '#f87171', dmg > 1 ? 26 : 21);
-            if (isKill) triggerFinisher(targetId, finFx || equippedFinisher);
+            if (revived) setTimeout(() => triggerReviveFX(targetId), 260);
+            else if (isKill) triggerFinisher(targetId, finFx || equippedFinisher);
           }, 50);
         } else {
           spawnFloatText(targetId, shooterId === targetId ? 'THÊM LƯỢT!' : 'ĐẠN GIẢ', '#60a5fa', 18);
@@ -1635,36 +1766,45 @@
       }, 820);
     }
 
-    function fire(shooterId, targetId, fromNet = false, netHitFx = null, netFinFx = null) {
+    function fire(shooterId, targetId, fromNet = false, netHitFx = null, netFinFx = null, netBlankFx = null) {
       if (state.shells.length === 0) loadShells();
       state.busy = true; render(); $('stage').classList.add('tension'); playHeartbeat();
 
       const live = state.shells[0], wasSawed = state.sawed, dmg = wasSawed ? 2 : 1;
       const target = state.players[targetId], shooter = state.players[shooterId];
-      const isKill = live && (target.hp - dmg <= 0);
-      const useHit = netHitFx || equippedHit, useFin = netFinFx || equippedFinisher;
+      const tChar = getCharDef(target.charSkin);
+      const willZero = live && (target.hp - dmg <= 0);
+      const willRevive = willZero && tChar.skillType === 'passive_revive' && !target.revived;
+      const isKill = willZero && !willRevive;
+      const useHit = netHitFx || equippedHit, useFin = netFinFx || equippedFinisher, useBlank = netBlankFx || shooter.blankFx || equippedBlank;
 
-      if (isOnline && isHost) broadcast({ type: 'shot_fx', shooterId, targetId, live, dmg, sawed: wasSawed, hitFx: useHit, isKill, finFx: useFin });
+      if (isOnline && isHost) broadcast({ type: 'shot_fx', shooterId, targetId, live, dmg, sawed: wasSawed, hitFx: useHit, isKill, finFx: useFin, blankFx: useBlank, revived: willRevive });
 
       queueTimer(() => { aimGunAt(targetId); playLaserLock(targetId); }, 420);
       queueTimer(() => {
         $('stage').classList.remove('tension'); state.shells.shift();
         state.sawed = false; state.playerKnowsCurrent = null; state.knownShell = null;
-        playShotSound(live, wasSawed); spawnCasing(live); playMuzzleBlast(targetId, live, wasSawed);
+        playShotSound(live, wasSawed); spawnCasing(live); playMuzzleBlast(targetId, live, wasSawed, useBlank);
 
+        let msg = `<b>${shooter.name}</b> bắn <b>${target.name}</b>: <b>${live ? `ĐẠN THẬT (-${dmg} HP)` : 'đạn giả'}</b>.`;
         if (live) {
           target.hp = Math.max(0, target.hp - dmg);
-          if (target.hp <= 0) target.alive = false;
+          if (willRevive) {
+            target.hp = 1; target.revived = true; target.alive = true;
+            msg += ` <b>${target.name}</b> kích hoạt <b>Niết Bàn</b> hồi sinh!`;
+          } else if (target.hp <= 0) {
+            target.alive = false;
+          }
           setTimeout(() => {
             triggerHitFX(targetId, useHit);
             spawnFloatText(targetId, `-${dmg} HP`, dmg > 1 ? '#fb923c' : '#f87171', dmg > 1 ? 26 : 21);
-            if (isKill) triggerFinisher(targetId, useFin);
+            if (willRevive) setTimeout(() => triggerReviveFX(targetId), 260);
+            else if (isKill) triggerFinisher(targetId, useFin);
           }, 50);
         } else {
           spawnFloatText(targetId, shooterId === targetId ? 'THÊM LƯỢT!' : 'ĐẠN GIẢ', '#60a5fa', 18);
         }
 
-        const msg = `<b>${shooter.name}</b> bắn <b>${target.name}</b>: <b>${live ? `ĐẠN THẬT (-${dmg} HP)` : 'đạn giả'}</b>.`;
         log(msg); if (isOnline && isHost) broadcast({ type: 'log', msg });
 
         const ended = isOnline ? checkMultiEnd() : checkSoloEnd();
@@ -1680,7 +1820,7 @@
       const me = state.players[0], bot = state.players[1];
       if (!bot.alive) {
         const cd = getCharDef(me.charSkin);
-        const reward = Math.round(state.round * 250 * EVENT_GOLD_MULT * (1 + (cd.goldBonus || 0)));
+        const reward = Math.round(state.round * 250 * (1 + (cd.goldBonus || 0)));
         state.cash += reward; state.streak += 1; state.wins += 1; saveStats();
         log(`Đối thủ gục! Cậu nhận <b>+$${reward}</b>. Sang vòng tiếp...`);
         render(); queueTimer(() => startSoloRound(state.round + 1), 2100);
@@ -1700,7 +1840,7 @@
         const winner = alive[0];
         if (winner) {
           const cd = getCharDef(winner.charSkin);
-          const reward = Math.round(state.players.length * 150 * EVENT_GOLD_MULT * (1 + (cd.goldBonus || 0)));
+          const reward = Math.round(state.players.length * 150 * (1 + (cd.goldBonus || 0)));
           const msg = `<b>${winner.name}</b> sống sót cuối cùng và nhận <b>+$${reward}</b>!`;
           log(msg); broadcast({ type: 'log', msg });
           if (winner.id === 0) { state.cash += reward; state.wins += 1; state.streak += 1; saveStats(); }
@@ -1735,11 +1875,13 @@
       if (!bot.alive || !me.alive) return;
       const smoke = bot.items.indexOf('smoke');
       if (smoke !== -1 && bot.hp < (bot.maxHp || state.baseMaxHp)) { useItemBySeat(1, smoke); return queueTimer(enemyAI, 700); }
+      const steal = bot.items.indexOf('steal');
+      if (steal !== -1 && me.items.length > 0 && bot.items.length < 4) { useItemBySeat(1, steal, 0); return queueTimer(enemyAI, 700); }
       const glass = bot.items.indexOf('glass');
       if (glass !== -1 && state.knownShell === null) { bot.items.splice(glass, 1); state.knownShell = state.shells[0]; playItemSound('glass'); log('Đối thủ vừa soi kính lúp.'); render(); return queueTimer(enemyAI, 700); }
       const probLive = state.knownShell !== null ? (state.knownShell ? 1 : 0) : (state.shells.filter(Boolean).length / state.shells.length);
       const cuff = bot.items.indexOf('cuff');
-      if (cuff !== -1 && !me.cuffed) { useItemBySeat(1, cuff); return queueTimer(enemyAI, 700); }
+      if (cuff !== -1 && !me.cuffed) { useItemBySeat(1, cuff, 0); return queueTimer(enemyAI, 700); }
       const saw = bot.items.indexOf('saw');
       if (saw !== -1 && !state.sawed && probLive >= 0.6) { useItemBySeat(1, saw); return queueTimer(enemyAI, 700); }
       fire(1, probLive >= 0.5 ? 0 : 1);
@@ -1770,6 +1912,16 @@
             <div class="card-btns">${eq ? `<button class="skin-btn" disabled>Đang dùng</button>` : owned ? `<button class="skin-btn" onclick="equipItem('char','${c.id}')">Trang bị</button>` : `<button class="skin-btn buy" ${state.cash < c.price ? 'disabled' : ''} onclick="buyItem('char','${c.id}')">Mua ($${c.price})</button>`}</div>
           </div>`;
         }).join('');
+      } else if (currentShopTab === 'blank') {
+        grid.innerHTML = BLANK_FX.map(b => {
+          const owned = ownedBlanks.includes(b.id), eq = equippedBlank === b.id;
+          return `<div class="skin-card ${eq ? 'equipped' : ''}">
+            <div style="width:28px;height:28px;border-radius:6px;background:${b.color};box-shadow:0 0 16px ${b.color}"></div>
+            <div class="skin-name">${b.name}</div>
+            <span class="rarity-tag" style="color:${RARITY_COLOR[b.rarity]}">${b.desc}</span>
+            <div class="card-btns">${eq ? `<button class="skin-btn" disabled>Đang dùng</button>` : owned ? `<button class="skin-btn" onclick="equipItem('blank','${b.id}')">Trang bị</button>` : `<button class="skin-btn buy" ${state.cash < b.price ? 'disabled' : ''} onclick="buyItem('blank','${b.id}')">Mua ($${b.price})</button>`}<button class="skin-btn preview" onclick="previewFX('blank','${b.id}')">Thử</button></div>
+          </div>`;
+        }).join('');
       } else if (currentShopTab === 'hit') {
         grid.innerHTML = HIT_FX.map(h => {
           const owned = ownedHits.includes(h.id), eq = equippedHit === h.id;
@@ -1798,35 +1950,38 @@
       previewing = true; $('shopModal').classList.remove('open');
       const target = state.players.find(p => p.id !== mySeatId)?.id ?? 0;
       setTimeout(() => {
-        if (kind === 'hit') { playShotSound(true, false); playMuzzleBlast(target, true, false); triggerHitFX(target, id); }
+        if (kind === 'blank') { playShotSound(false, false); playMuzzleBlast(target, false, false, id); }
+        else if (kind === 'hit') { playShotSound(true, false); playMuzzleBlast(target, true, false); triggerHitFX(target, id); }
         else triggerFinisher(target, id);
       }, 140);
-      setTimeout(() => { previewing = false; $('shopModal').classList.add('open'); }, kind === 'hit' ? 1100 : 1650);
+      setTimeout(() => { previewing = false; $('shopModal').classList.add('open'); }, kind === 'finisher' ? 1650 : 1100);
     }
 
     function buyItem(kind, id) {
-      const map = { skin: [SKINS, ownedSkins], char: [CHAR_SKINS, ownedChars], hit: [HIT_FX, ownedHits], finisher: [FINISHERS, ownedFinishers] };
+      const map = { skin: [SKINS, ownedSkins], char: [CHAR_SKINS, ownedChars], blank: [BLANK_FX, ownedBlanks], hit: [HIT_FX, ownedHits], finisher: [FINISHERS, ownedFinishers] };
       const [list, owned] = map[kind], item = list.find(x => x.id === id);
       if (!item || owned.includes(id) || state.cash < item.price) return;
       state.cash -= item.price; owned.push(id);
       if (kind === 'skin') equippedSkin = id;
       else if (kind === 'char') { equippedChar = id; syncMyCharInState(); }
+      else if (kind === 'blank') equippedBlank = id;
       else if (kind === 'hit') equippedHit = id;
       else equippedFinisher = id;
-      saveStats(); saveInventory(); beep(660, 0.14, 'triangle', 0.15, 990);
+      saveStats(); saveInventory(); syncCosmeticsToNet(); beep(660, 0.14, 'triangle', 0.15, 990);
       applySkin(); renderShop(); render();
     }
     function equipItem(kind, id) {
       if (kind === 'skin' && ownedSkins.includes(id)) equippedSkin = id;
       else if (kind === 'char' && ownedChars.includes(id)) { equippedChar = id; syncMyCharInState(); }
+      else if (kind === 'blank' && ownedBlanks.includes(id)) equippedBlank = id;
       else if (kind === 'hit' && ownedHits.includes(id)) equippedHit = id;
       else if (kind === 'finisher' && ownedFinishers.includes(id)) equippedFinisher = id;
-      saveInventory(); beep(520, 0.08); applySkin(); renderShop(); render();
+      saveInventory(); syncCosmeticsToNet(); beep(520, 0.08); applySkin(); renderShop(); render();
     }
     function syncMyCharInState() {
       const me = state.players[mySeatId];
       if (!me) return;
-      me.charSkin = equippedChar;
+      me.charSkin = equippedChar; me.gunSkin = equippedSkin; me.blankFx = equippedBlank;
       if (!isOnline) {
         const cd = getCharDef(equippedChar);
         me.maxHp = state.baseMaxHp + (cd.hpBonus || 0);
@@ -1868,19 +2023,20 @@
       }));
       setTimeout(() => {
         const el = $('citem-' + winIndex); if (el) el.classList.add('win-pop');
-        const map = { skin: ownedSkins, char: ownedChars, hit: ownedHits, finisher: ownedFinishers };
+        const map = { skin: ownedSkins, char: ownedChars, blank: ownedBlanks, hit: ownedHits, finisher: ownedFinishers };
         const arr = map[winner.kind];
         if (arr.includes(winner.id)) {
-          const refund = 75 * EVENT_GOLD_MULT; state.cash += refund; saveStats();
-          $('caseResult').innerHTML = `Trúng <b style="color:${RARITY_COLOR[winner.rarity]}">${winner.name}</b> (trùng -> hoàn <b>+$${refund}</b>).`;
+          state.cash += 75; saveStats();
+          $('caseResult').innerHTML = `Trúng <b style="color:${RARITY_COLOR[winner.rarity]}">${winner.name}</b> (trùng -> hoàn <b>+$75</b>).`;
           beep(320, 0.16, 'triangle', 0.12, 240);
         } else {
           arr.push(winner.id);
           if (winner.kind === 'skin') equippedSkin = winner.id;
           else if (winner.kind === 'char') { equippedChar = winner.id; syncMyCharInState(); }
+          else if (winner.kind === 'blank') equippedBlank = winner.id;
           else if (winner.kind === 'hit') equippedHit = winner.id;
           else equippedFinisher = winner.id;
-          saveInventory(); applySkin();
+          saveInventory(); syncCosmeticsToNet(); applySkin();
           $('caseResult').innerHTML = `Nhận <b style="color:${RARITY_COLOR[winner.rarity]}">${winner.name}</b> (${winner.kindLabel}) — đã tự trang bị.`;
           beep(660, 0.25, 'sawtooth', 0.14, 990);
         }
@@ -1895,6 +2051,9 @@
       else startSoloRound(1);
     };
     $('muteBtn').onclick = () => { state.muted = !state.muted; render(); };
+
+    $('closeTargetBtn').onclick = () => $('targetModal').classList.remove('open');
+    $('targetModal').onclick = e => { if (e.target.id === 'targetModal') $('targetModal').classList.remove('open'); };
 
     $('onlineBtn').onclick = () => $('onlineModal').classList.add('open');
     $('closeOnlineBtn').onclick = () => $('onlineModal').classList.remove('open');
@@ -1921,11 +2080,11 @@
 
     window.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
-        $('shopModal').classList.remove('open'); $('onlineModal').classList.remove('open');
+        $('shopModal').classList.remove('open'); $('onlineModal').classList.remove('open'); $('targetModal').classList.remove('open');
         if (!rollingCase) $('caseModal').classList.remove('open'); return;
       }
       if (e.key === 'm' || e.key === 'M') { state.muted = !state.muted; render(); return; }
-      const modalOpen = $('shopModal').classList.contains('open') || $('caseModal').classList.contains('open') || $('onlineModal').classList.contains('open');
+      const modalOpen = $('shopModal').classList.contains('open') || $('caseModal').classList.contains('open') || $('onlineModal').classList.contains('open') || $('targetModal').classList.contains('open');
       if (state.turnIdx !== mySeatId || state.busy || modalOpen) return;
       if (state.players.length === 2) {
         const other = state.players.find(p => p.id !== mySeatId);
