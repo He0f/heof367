@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Buckshot Mayhem</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
       --bg: #0c0a12;
@@ -72,6 +73,12 @@
       background: rgba(217, 119, 6, 0.14);
     }
     .btn-sm.case-btn:hover { background: rgba(217, 119, 6, 0.28); }
+    .btn-sm.online-btn {
+      border-color: #10b981;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+    }
+    .btn-sm.online-btn:hover { background: rgba(16, 185, 129, 0.28); }
 
     .stage {
       display: grid;
@@ -97,7 +104,6 @@
     }
     .flash.show { opacity: 1; }
 
-    /* Layer chứa hạt hiệu ứng trúng đạn & kết liễu */
     .fx-layer {
       position: absolute;
       inset: 0;
@@ -439,6 +445,48 @@
     .skin-btn.buy { background: var(--accent-dim); border-color: transparent; color: #fff; }
     .skin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+    /* Online UI */
+    .online-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .online-row {
+      display: flex;
+      gap: 8px;
+    }
+    .online-input {
+      flex: 1;
+      background: #0d0a14;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      outline: none;
+    }
+    .online-input:focus { border-color: var(--accent); }
+    .room-code-display {
+      background: #0d0a14;
+      border: 1px dashed var(--accent);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 5px;
+      color: #d8b4fe;
+      user-select: all;
+    }
+    .online-status {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      min-height: 20px;
+    }
+
     /* CS:GO Case Roller */
     .case-window {
       position: relative;
@@ -510,6 +558,7 @@
         <span>Vòng <b id="roundNum">1</b></span>
         <span>Chuỗi <b id="streakNum">0</b></span>
         <span>Tiền <b id="cashNum">$0</b></span>
+        <button class="btn-sm online-btn" id="onlineBtn">Online</button>
         <button class="btn-sm case-btn" id="caseBtn">Quay Hòm ($150)</button>
         <button class="btn-sm" id="shopBtn">Kho / Shop</button>
         <button class="btn-sm" id="muteBtn">Âm: Bật (M)</button>
@@ -538,7 +587,7 @@
           <line x1="50" y1="60" x2="50" y2="65" stroke="#c4b5fd" stroke-width="1.5"/>
           <line x1="58" y1="58" x2="58" y2="62" stroke="#c4b5fd" stroke-width="1.5"/>
         </svg>
-        <div class="fighter-name">Đối thủ <span class="badge" id="enemyCuff" style="display:none">Bị còng</span></div>
+        <div class="fighter-name"><span id="enemyName">Đối thủ</span> <span class="badge" id="enemyCuff" style="display:none">Bị còng</span></div>
         <div class="hp" id="enemyHp"></div>
         <div class="items" id="enemyItems"></div>
       </div>
@@ -587,8 +636,32 @@
     </div>
 
     <div class="footer">
-      <span>Phím tắt: <b>A/←</b> bắn nó • <b>D/→</b> tự bắn • <b>1-4</b> dùng đồ • <b>M</b> tắt tiếng</span>
+      <span id="modeLabel">Chế độ: <b>Đánh máy</b> • Phím tắt: <b>A/←</b> bắn • <b>D/→</b> tự bắn • <b>1-4</b> đồ</span>
       <button class="btn-sm" id="restartBtn">Chơi lại</button>
+    </div>
+  </div>
+
+  <!-- Modal Online -->
+  <div class="modal-bg" id="onlineModal">
+    <div class="modal">
+      <div class="modal-head">
+        <b>Chơi Online theo Mã Phòng</b>
+        <button class="btn-sm" id="closeOnlineBtn">Đóng</button>
+      </div>
+      <div class="online-box">
+        <button class="btn btn-enemy" id="createRoomBtn">Tạo phòng mới</button>
+        <div id="hostRoomInfo" style="display:none;">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;text-align:center;">Gửi mã này cho bạn vào:</div>
+          <div class="room-code-display" id="roomCodeText">-----</div>
+        </div>
+        <div style="text-align:center;color:var(--muted);font-size:12px;">— hoặc —</div>
+        <div class="online-row">
+          <input type="text" class="online-input" id="joinCodeInput" maxlength="6" placeholder="Nhập mã phòng" />
+          <button class="btn btn-self" id="joinRoomBtn">Vào phòng</button>
+        </div>
+        <div class="online-status" id="onlineStatus"></div>
+        <button class="btn-sm" id="leaveRoomBtn" style="display:none;align-self:center;border-color:var(--danger);color:#fca5a5;">Rời phòng (về đánh máy)</button>
+      </div>
     </div>
   </div>
 
@@ -647,31 +720,11 @@
     };
 
     const SKINS = [
-      {
-        id: 'default', name: 'Gỗ Mặc Định', price: 0, rarity: 'common',
-        stock: '#5c3a21', stroke: '#3b2312', body: '#3a3347', bodyStroke: '#64587a',
-        barrel: '#524a63', under: '#2e2938', pump: '#70472a', tip: '#ef4444'
-      },
-      {
-        id: 'neon_purple', name: 'Tím Neon', price: 200, rarity: 'rare',
-        stock: '#2e1065', stroke: '#7e22ce', body: '#1e1b4b', bodyStroke: '#a855f7',
-        barrel: '#9333ea', under: '#3b0764', pump: '#c084fc', tip: '#e879f9'
-      },
-      {
-        id: 'glacier', name: 'Băng Giá', price: 400, rarity: 'rare',
-        stock: '#0c4a6e', stroke: '#38bdf8', body: '#164e63', bodyStroke: '#7dd3fc',
-        barrel: '#bae6fd', under: '#0284c7', pump: '#38bdf8', tip: '#e0f2fe'
-      },
-      {
-        id: 'gold', name: 'Vàng Hoàng Kim', price: 700, rarity: 'legend',
-        stock: '#451a03', stroke: '#d97706', body: '#92400e', bodyStroke: '#fbbf24',
-        barrel: '#f59e0b', under: '#78350f', pump: '#fde047', tip: '#fef08a'
-      },
-      {
-        id: 'bloodmoon', name: 'Huyết Nguyệt', price: 1000, rarity: 'epic',
-        stock: '#1f090d', stroke: '#991b1b', body: '#450a0a', bodyStroke: '#ef4444',
-        barrel: '#b91c1c', under: '#2b0608', pump: '#f87171', tip: '#fca5a5'
-      }
+      { id: 'default', name: 'Gỗ Mặc Định', price: 0, rarity: 'common', stock: '#5c3a21', stroke: '#3b2312', body: '#3a3347', bodyStroke: '#64587a', barrel: '#524a63', under: '#2e2938', pump: '#70472a', tip: '#ef4444' },
+      { id: 'neon_purple', name: 'Tím Neon', price: 200, rarity: 'rare', stock: '#2e1065', stroke: '#7e22ce', body: '#1e1b4b', bodyStroke: '#a855f7', barrel: '#9333ea', under: '#3b0764', pump: '#c084fc', tip: '#e879f9' },
+      { id: 'glacier', name: 'Băng Giá', price: 400, rarity: 'rare', stock: '#0c4a6e', stroke: '#38bdf8', body: '#164e63', bodyStroke: '#7dd3fc', barrel: '#bae6fd', under: '#0284c7', pump: '#38bdf8', tip: '#e0f2fe' },
+      { id: 'gold', name: 'Vàng Hoàng Kim', price: 700, rarity: 'legend', stock: '#451a03', stroke: '#d97706', body: '#92400e', bodyStroke: '#fbbf24', barrel: '#f59e0b', under: '#78350f', pump: '#fde047', tip: '#fef08a' },
+      { id: 'bloodmoon', name: 'Huyết Nguyệt', price: 1000, rarity: 'epic', stock: '#1f090d', stroke: '#991b1b', body: '#450a0a', bodyStroke: '#ef4444', barrel: '#b91c1c', under: '#2b0608', pump: '#f87171', tip: '#fca5a5' }
     ];
 
     const HIT_FX = [
@@ -688,7 +741,6 @@
       { id: 'fin_thunder', name: 'Sấm Sét Trời Giáng', rarity: 'legend', color: '#38bdf8', price: 850, text: 'THIÊN LÔI!' }
     ];
 
-    // Pool quay hòm
     const CASE_POOL = [
       ...SKINS.filter(s => s.id !== 'default').map(s => ({ ...s, kind: 'skin', kindLabel: 'Skin súng', weight: s.rarity === 'legend' ? 6 : s.rarity === 'epic' ? 12 : 25 })),
       ...HIT_FX.filter(h => h.id !== 'hit_default').map(h => ({ ...h, kind: 'hit', kindLabel: 'Trúng đạn', weight: h.rarity === 'epic' ? 14 : 26 })),
@@ -704,6 +756,14 @@
 
     let currentShopTab = 'skin';
     let rollingCase = false;
+
+    // Online state
+    const PEER_PREFIX = 'bm-heof-';
+    let peer = null;
+    let conn = null;
+    let isOnline = false;
+    let isHost = false;
+    let currentRoomCode = '';
 
     let state = {
       round: 1, maxHp: 3, pHp: 3, eHp: 3,
@@ -773,7 +833,6 @@
       const targetRect = $(target === 'enemy' ? 'enemyCard' : 'playerCard').getBoundingClientRect();
       const cx = targetRect.left - stageRect.left + targetRect.width / 2;
       const cy = targetRect.top - stageRect.top + targetRect.height / 2;
-
       for (let i = 0; i < count; i++) {
         const p = document.createElement('div');
         p.className = 'particle';
@@ -841,7 +900,183 @@
       app.classList.add('shake');
     }
 
-    // Shop render
+    // ---------- ONLINE (PEERJS) ----------
+    function makeCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 5; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function setOnlineStatus(msg) {
+      $('onlineStatus').textContent = msg;
+    }
+
+    function updateModeUI() {
+      if (isOnline) {
+        $('modeLabel').innerHTML = `Chế độ: <b style="color:#6ee7b7">Online (${currentRoomCode})</b>`;
+        $('enemyName').textContent = 'Người chơi kia';
+        $('leaveRoomBtn').style.display = 'inline-block';
+      } else {
+        $('modeLabel').innerHTML = `Chế độ: <b>Đánh máy</b> • Phím tắt: <b>A/←</b> bắn • <b>D/→</b> tự bắn • <b>1-4</b> đồ`;
+        $('enemyName').textContent = 'Đối thủ';
+        $('leaveRoomBtn').style.display = 'none';
+        $('hostRoomInfo').style.display = 'none';
+      }
+    }
+
+    function sendNet(payload) {
+      if (conn && conn.open) conn.send(payload);
+    }
+
+    function syncToGuest() {
+      if (!isOnline || !isHost) return;
+      sendNet({
+        type: 'state',
+        round: state.round,
+        maxHp: state.maxHp,
+        // Đảo góc nhìn cho guest
+        pHp: state.eHp,
+        eHp: state.pHp,
+        pItems: state.eItems,
+        eItems: state.pItems,
+        shells: state.shells,
+        turn: state.turn === 'player' ? 'enemy' : 'player',
+        sawed: state.sawed,
+        enemyCuffed: state.playerCuffed,
+        playerCuffed: state.enemyCuffed
+      });
+    }
+
+    function setupConn(c) {
+      conn = c;
+      conn.on('open', () => {
+        isOnline = true;
+        updateModeUI();
+        setOnlineStatus('Đã kết nối! Bắt đầu trận.');
+        setTimeout(() => $('onlineModal').classList.remove('open'), 700);
+        if (isHost) {
+          startRound(1);
+          syncToGuest();
+        }
+      });
+      conn.on('data', data => {
+        if (data.type === 'state' && !isHost) {
+          state.round = data.round;
+          state.maxHp = data.maxHp;
+          state.pHp = data.pHp;
+          state.eHp = data.eHp;
+          state.pItems = data.pItems;
+          state.eItems = data.eItems;
+          state.shells = data.shells;
+          state.turn = data.turn;
+          state.sawed = data.sawed;
+          state.enemyCuffed = data.enemyCuffed;
+          state.playerCuffed = data.playerCuffed;
+          state.playerKnowsCurrent = null;
+          state.busy = false;
+          render();
+        } else if (data.type === 'action' && isHost) {
+          if (state.turn !== 'enemy' || state.busy) return;
+          if (data.action === 'fire') {
+            const mappedTarget = data.target === 'enemy' ? 'player' : 'enemy';
+            fire('enemy', mappedTarget, true);
+          } else if (data.action === 'item') {
+            useEnemyOnlineItem(data.idx);
+          }
+        } else if (data.type === 'shot_fx' && !isHost) {
+          const localTarget = data.target === 'enemy' ? 'player' : 'enemy';
+          const localShooter = data.shooter === 'enemy' ? 'player' : 'enemy';
+          playShotAnimation(localShooter, localTarget, data.live, data.dmg);
+        } else if (data.type === 'log' && !isHost) {
+          log(data.msg);
+        } else if (data.type === 'restart') {
+          if (isHost) startRound(1);
+        }
+      });
+      conn.on('close', () => {
+        if (isOnline) {
+          isOnline = false;
+          isHost = false;
+          updateModeUI();
+          log('Đối thủ đã rời phòng. Quay về đánh máy.');
+          startRound(1);
+        }
+      });
+    }
+
+    function createRoom() {
+      leaveRoom(false);
+      isHost = true;
+      currentRoomCode = makeCode();
+      $('roomCodeText').textContent = currentRoomCode;
+      $('hostRoomInfo').style.display = 'block';
+      setOnlineStatus('Đang tạo phòng...');
+      peer = new Peer(PEER_PREFIX + currentRoomCode);
+      peer.on('open', () => {
+        setOnlineStatus('Đang chờ bạn nhập mã vào phòng...');
+      });
+      peer.on('connection', c => setupConn(c));
+      peer.on('error', err => setOnlineStatus('Lỗi kết nối: ' + err.type));
+    }
+
+    function joinRoom() {
+      const code = $('joinCodeInput').value.trim().toUpperCase();
+      if (code.length < 4) return setOnlineStatus('Nhập đúng mã phòng đi cậu.');
+      leaveRoom(false);
+      isHost = false;
+      currentRoomCode = code;
+      setOnlineStatus('Đang kết nối tới phòng ' + code + '...');
+      peer = new Peer();
+      peer.on('open', () => {
+        const c = peer.connect(PEER_PREFIX + code);
+        setupConn(c);
+      });
+      peer.on('error', err => setOnlineStatus('Không tìm thấy phòng hoặc lỗi: ' + err.type));
+    }
+
+    function leaveRoom(resetGame = true) {
+      if (conn) { conn.close(); conn = null; }
+      if (peer) { peer.destroy(); peer = null; }
+      isOnline = false;
+      isHost = false;
+      currentRoomCode = '';
+      updateModeUI();
+      setOnlineStatus('');
+      if (resetGame) startRound(1);
+    }
+
+    function useEnemyOnlineItem(idx) {
+      const id = state.eItems[idx];
+      if (!id) return;
+      state.eItems.splice(idx, 1);
+      if (id === 'glass') {
+        sendNet({ type: 'log', msg: `Soi kính lúp: viên tiếp theo là <b>${state.shells[0] ? 'ĐẠN THẬT' : 'ĐẠN GIẢ'}</b>.` });
+        log('Đối thủ vừa soi kính lúp.');
+      } else if (id === 'saw') {
+        state.sawed = true;
+        log('Đối thủ cưa nòng súng.');
+        sendNet({ type: 'log', msg: 'Cưa nòng xong. Phát sau <b>x2 sát thương</b>.' });
+      } else if (id === 'cuff') {
+        state.playerCuffed = true;
+        log('Đối thủ còng tay cậu.');
+        sendNet({ type: 'log', msg: 'Đã còng tay đối thủ.' });
+      } else if (id === 'beer') {
+        const out = state.shells.shift();
+        state.playerKnowsCurrent = null;
+        log(`Đối thủ uống bia, văng ra viên <b>${out ? 'ĐẠN THẬT' : 'ĐẠN GIẢ'}</b>.`);
+        sendNet({ type: 'log', msg: `Uống bia, văng ra viên <b>${out ? 'ĐẠN THẬT' : 'ĐẠN GIẢ'}</b>.` });
+        if (state.shells.length === 0) loadShells();
+      } else if (id === 'smoke') {
+        state.eHp = Math.min(state.maxHp, state.eHp + 1);
+        log('Đối thủ hồi <b>+1 HP</b>.');
+        sendNet({ type: 'log', msg: 'Rít một hơi. Hồi lại <b>+1 HP</b>.' });
+      }
+      render();
+      syncToGuest();
+    }
+
+    // ---------- SHOP & CASE ----------
     function renderShop() {
       $('shopCash').textContent = `$${state.cash}`;
       const grid = $('skinGrid');
@@ -916,25 +1151,16 @@
       if (kind === 'skin') equippedSkin = id;
       else if (kind === 'hit') equippedHit = id;
       else equippedFinisher = id;
-      saveStats();
-      saveInventory();
-      beep(660, 0.14);
-      applySkin();
-      renderShop();
-      render();
+      saveStats(); saveInventory(); beep(660, 0.14); applySkin(); renderShop(); render();
     }
 
     function equipItem(kind, id) {
       if (kind === 'skin' && ownedSkins.includes(id)) equippedSkin = id;
       else if (kind === 'hit' && ownedHits.includes(id)) equippedHit = id;
       else if (kind === 'finisher' && ownedFinishers.includes(id)) equippedFinisher = id;
-      saveInventory();
-      beep(480, 0.08);
-      applySkin();
-      renderShop();
+      saveInventory(); beep(480, 0.08); applySkin(); renderShop();
     }
 
-    // CS:GO Case Logic
     function pickWeighted() {
       const sum = CASE_POOL.reduce((a, b) => a + b.weight, 0);
       let r = Math.random() * sum;
@@ -946,20 +1172,15 @@
     }
 
     function buildCaseTrack(winner) {
-      const total = 44;
-      const winIndex = 36;
-      const items = [];
-      for (let i = 0; i < total; i++) {
-        items.push(i === winIndex ? winner : pickWeighted());
-      }
+      const total = 44, winIndex = 36, items = [];
+      for (let i = 0; i < total; i++) items.push(i === winIndex ? winner : pickWeighted());
       $('caseTrack').style.transition = 'none';
       $('caseTrack').style.transform = 'translateX(0px)';
       $('caseTrack').innerHTML = items.map(it => `
         <div class="case-item" style="border-bottom-color:${RARITY_COLOR[it.rarity] || '#3b82f6'}">
           <span class="ci-type">${it.kindLabel}</span>
           <span class="ci-name" style="color:${RARITY_COLOR[it.rarity] || '#fff'}">${it.name}</span>
-        </div>
-      `).join('');
+        </div>`).join('');
       return winIndex;
     }
 
@@ -974,24 +1195,19 @@
       if (rollingCase || state.cash < 150) return;
       rollingCase = true;
       state.cash -= 150;
-      saveStats();
-      render();
+      saveStats(); render();
       $('caseCash').textContent = `$${state.cash}`;
       $('rollCaseBtn').disabled = true;
       $('caseResult').innerHTML = 'Đang quay...';
 
       const winner = pickWeighted();
       const winIndex = buildCaseTrack(winner);
-
-      const itemW = 124; // 116 + 8 gap
+      const itemW = 124;
       const winWidth = $('caseModal').querySelector('.case-window').clientWidth;
       const jitter = (Math.random() - 0.5) * 60;
       const offset = winIndex * itemW + 8 + 58 - winWidth / 2 + jitter;
 
-      // Tiếng tạch tạch khi lướt
-      for (let i = 0; i < 14; i++) {
-        setTimeout(() => beep(300 + i * 22, 0.03, 'triangle', 0.08), i * 180 + i * i * 12);
-      }
+      for (let i = 0; i < 14; i++) setTimeout(() => beep(300 + i * 22, 0.03, 'triangle', 0.08), i * 180 + i * i * 12);
 
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
@@ -1002,20 +1218,17 @@
 
       setTimeout(() => {
         const ownedArr = winner.kind === 'skin' ? ownedSkins : winner.kind === 'hit' ? ownedHits : ownedFinishers;
-        const already = ownedArr.includes(winner.id);
-        if (already) {
-          const refund = 75;
-          state.cash += refund;
+        if (ownedArr.includes(winner.id)) {
+          state.cash += 75;
           saveStats();
-          $('caseResult').innerHTML = `Trúng <b style="color:${RARITY_COLOR[winner.rarity]}">${winner.name}</b> (đã có -> hoàn <b>+$${refund}</b>).`;
+          $('caseResult').innerHTML = `Trúng <b style="color:${RARITY_COLOR[winner.rarity]}">${winner.name}</b> (đã có -> hoàn <b>+$75</b>).`;
           beep(320, 0.15);
         } else {
           ownedArr.push(winner.id);
           if (winner.kind === 'skin') equippedSkin = winner.id;
           else if (winner.kind === 'hit') equippedHit = winner.id;
           else equippedFinisher = winner.id;
-          saveInventory();
-          applySkin();
+          saveInventory(); applySkin();
           $('caseResult').innerHTML = `Nổ hũ! Nhận <b style="color:${RARITY_COLOR[winner.rarity]}">${winner.name}</b> (${winner.kindLabel}) — đã tự trang bị.`;
           beep(740, 0.25, 'sawtooth', 0.18);
         }
@@ -1026,14 +1239,12 @@
       }, 3950);
     }
 
-    // Core Game
+    // ---------- CORE GAME ----------
     function spinGun() {
       const gw = $('gunWrap');
       gw.className = 'gun-wrap spinning';
       beep(340, 0.12);
-      setTimeout(() => {
-        if (gw.classList.contains('spinning')) gw.className = 'gun-wrap idle';
-      }, 650);
+      setTimeout(() => { if (gw.classList.contains('spinning')) gw.className = 'gun-wrap idle'; }, 650);
     }
 
     function loadShells() {
@@ -1058,6 +1269,7 @@
       }
       spinGun();
       log(`Nạp băng mới: <b>${liveCount} đạn thật</b>, <b>${blankCount} đạn giả</b>.`);
+      if (isOnline && isHost) sendNet({ type: 'log', msg: `Nạp băng mới: <b>${liveCount} đạn thật</b>, <b>${blankCount} đạn giả</b>.` });
     }
 
     function startRound(roundNum) {
@@ -1073,6 +1285,7 @@
       state.busy = false;
       loadShells();
       render();
+      syncToGuest();
     }
 
     function render() {
@@ -1117,6 +1330,10 @@
 
     function usePlayerItem(idx) {
       if (state.turn !== 'player' || state.busy) return;
+      if (isOnline && !isHost) {
+        sendNet({ type: 'action', action: 'item', idx });
+        return;
+      }
       const id = state.pItems[idx];
       if (!id) return;
       state.pItems.splice(idx, 1);
@@ -1142,6 +1359,7 @@
         log('Rít một hơi. Hồi lại <b>+1 HP</b>.');
       }
       render();
+      syncToGuest();
     }
 
     function checkEnd() {
@@ -1168,19 +1386,44 @@
       return false;
     }
 
-    function fire(shooter, target) {
+    function playShotAnimation(shooter, target, live, dmg) {
+      const gw = $('gunWrap');
+      gw.className = 'gun-wrap spinning';
+      setTimeout(() => { gw.className = target === 'enemy' ? 'gun-wrap aim-enemy' : 'gun-wrap aim-player'; }, 420);
+      setTimeout(() => {
+        sfxShot(live);
+        gw.classList.remove('recoil-enemy', 'recoil-player');
+        void gw.offsetWidth;
+        gw.classList.add(target === 'enemy' ? 'recoil-enemy' : 'recoil-player');
+        if (live) {
+          const m = $('muzzle'); m.classList.remove('boom'); void m.offsetWidth; m.classList.add('boom');
+          const b = $('bullet'); b.classList.remove('fly-enemy', 'fly-player'); void b.offsetWidth; b.classList.add(target === 'enemy' ? 'fly-enemy' : 'fly-player');
+          setTimeout(() => flashHit(target), 80);
+        }
+        const sName = shooter === 'player' ? 'Cậu' : 'Đối thủ';
+        const tName = target === 'player' ? 'cậu' : 'đối thủ';
+        log(`${sName} bắn vào ${tName}: <b>${live ? `ĐẠN THẬT (-${dmg} HP)` : 'đạn giả'}</b>.`);
+      }, 720);
+    }
+
+    function fire(shooter, target, fromNet = false) {
+      if (isOnline && !isHost && !fromNet) {
+        sendNet({ type: 'action', action: 'fire', target });
+        return;
+      }
       if (state.shells.length === 0) loadShells();
       state.busy = true;
       const gw = $('gunWrap');
       gw.className = 'gun-wrap spinning';
 
-      setTimeout(() => {
-        gw.className = target === 'enemy' ? 'gun-wrap aim-enemy' : 'gun-wrap aim-player';
-      }, 420);
+      const live = state.shells[0];
+      const dmg = state.sawed ? 2 : 1;
+      if (isOnline && isHost) sendNet({ type: 'shot_fx', shooter, target, live, dmg });
+
+      setTimeout(() => { gw.className = target === 'enemy' ? 'gun-wrap aim-enemy' : 'gun-wrap aim-player'; }, 420);
 
       setTimeout(() => {
-        const live = state.shells.shift();
-        const dmg = state.sawed ? 2 : 1;
+        state.shells.shift();
         state.sawed = false;
         state.playerKnowsCurrent = null;
         state.knownShell = null;
@@ -1191,16 +1434,8 @@
         gw.classList.add(target === 'enemy' ? 'recoil-enemy' : 'recoil-player');
 
         if (live) {
-          const m = $('muzzle');
-          m.classList.remove('boom');
-          void m.offsetWidth;
-          m.classList.add('boom');
-
-          const b = $('bullet');
-          b.classList.remove('fly-enemy', 'fly-player');
-          void b.offsetWidth;
-          b.classList.add(target === 'enemy' ? 'fly-enemy' : 'fly-player');
-
+          const m = $('muzzle'); m.classList.remove('boom'); void m.offsetWidth; m.classList.add('boom');
+          const b = $('bullet'); b.classList.remove('fly-enemy', 'fly-player'); void b.offsetWidth; b.classList.add(target === 'enemy' ? 'fly-enemy' : 'fly-player');
           setTimeout(() => flashHit(target), 80);
           if (target === 'enemy') state.eHp -= dmg;
           else state.pHp -= dmg;
@@ -1210,17 +1445,15 @@
         const tName = target === 'player' ? 'cậu' : 'đối thủ';
         log(`${sName} bắn vào ${tName}: <b>${live ? `ĐẠN THẬT (-${dmg} HP)` : 'đạn giả'}</b>.`);
 
-        if (checkEnd()) return;
+        if (checkEnd()) { syncToGuest(); return; }
 
         if (state.shells.length === 0) {
-          setTimeout(() => {
-            loadShells();
-            advanceTurn(shooter, target, live);
-          }, 750);
+          setTimeout(() => { loadShells(); advanceTurn(shooter, target, live); }, 750);
         } else {
           setTimeout(() => advanceTurn(shooter, target, live), 750);
         }
         render();
+        syncToGuest();
       }, 720);
     }
 
@@ -1229,20 +1462,19 @@
       let next = keepTurn ? shooter : (shooter === 'player' ? 'enemy' : 'player');
 
       if (next === 'enemy' && state.enemyCuffed) {
-        state.enemyCuffed = false;
-        next = 'player';
+        state.enemyCuffed = false; next = 'player';
         log('Đối thủ bị còng nên bỏ lượt. Tới cậu tiếp.');
       } else if (next === 'player' && state.playerCuffed) {
-        state.playerCuffed = false;
-        next = 'enemy';
+        state.playerCuffed = false; next = 'enemy';
         log('Cậu bị còng nên mất lượt.');
       }
 
       state.turn = next;
       state.busy = false;
       render();
+      syncToGuest();
 
-      if (next === 'enemy') {
+      if (next === 'enemy' && !isOnline) {
         state.busy = true;
         render();
         setTimeout(enemyAI, 850);
@@ -1250,55 +1482,52 @@
     }
 
     function enemyAI() {
-      if (state.eHp <= 0 || state.pHp <= 0) return;
+      if (isOnline || state.eHp <= 0 || state.pHp <= 0) return;
 
       const smokeIdx = state.eItems.indexOf('smoke');
       if (smokeIdx !== -1 && state.eHp < state.maxHp) {
-        state.eItems.splice(smokeIdx, 1);
-        state.eHp++;
-        log('Đối thủ hồi <b>+1 HP</b>.');
-        render();
+        state.eItems.splice(smokeIdx, 1); state.eHp++;
+        log('Đối thủ hồi <b>+1 HP</b>.'); render();
         return setTimeout(enemyAI, 650);
       }
-
       const glassIdx = state.eItems.indexOf('glass');
       if (glassIdx !== -1 && state.knownShell === null) {
-        state.eItems.splice(glassIdx, 1);
-        state.knownShell = state.shells[0];
-        log('Đối thủ vừa soi kính lúp.');
-        render();
+        state.eItems.splice(glassIdx, 1); state.knownShell = state.shells[0];
+        log('Đối thủ vừa soi kính lúp.'); render();
         return setTimeout(enemyAI, 650);
       }
-
       const liveCount = state.shells.filter(Boolean).length;
       const probLive = state.knownShell !== null ? (state.knownShell ? 1 : 0) : (liveCount / state.shells.length);
 
       const cuffIdx = state.eItems.indexOf('cuff');
       if (cuffIdx !== -1 && !state.playerCuffed) {
-        state.eItems.splice(cuffIdx, 1);
-        state.playerCuffed = true;
-        log('Đối thủ còng tay cậu.');
-        render();
+        state.eItems.splice(cuffIdx, 1); state.playerCuffed = true;
+        log('Đối thủ còng tay cậu.'); render();
         return setTimeout(enemyAI, 650);
       }
-
       const sawIdx = state.eItems.indexOf('saw');
       if (sawIdx !== -1 && !state.sawed && probLive >= 0.6) {
-        state.eItems.splice(sawIdx, 1);
-        state.sawed = true;
-        log('Đối thủ cưa nòng súng.');
-        render();
+        state.eItems.splice(sawIdx, 1); state.sawed = true;
+        log('Đối thủ cưa nòng súng.'); render();
         return setTimeout(enemyAI, 650);
       }
-
-      const target = probLive >= 0.5 ? 'player' : 'enemy';
-      fire('enemy', target);
+      fire('enemy', probLive >= 0.5 ? 'player' : 'enemy');
     }
 
+    // Event Bindings
     $('shootEnemyBtn').onclick = () => { if (state.turn === 'player' && !state.busy) fire('player', 'enemy'); };
     $('shootSelfBtn').onclick = () => { if (state.turn === 'player' && !state.busy) fire('player', 'player'); };
-    $('restartBtn').onclick = () => startRound(1);
+    $('restartBtn').onclick = () => {
+      if (isOnline) sendNet({ type: 'restart' });
+      startRound(1);
+    };
     $('muteBtn').onclick = () => { state.muted = !state.muted; render(); };
+
+    $('onlineBtn').onclick = () => $('onlineModal').classList.add('open');
+    $('closeOnlineBtn').onclick = () => $('onlineModal').classList.remove('open');
+    $('createRoomBtn').onclick = createRoom;
+    $('joinRoomBtn').onclick = joinRoom;
+    $('leaveRoomBtn').onclick = () => leaveRoom(true);
 
     $('shopBtn').onclick = () => { renderShop(); $('shopModal').classList.add('open'); };
     $('closeShopBtn').onclick = () => $('shopModal').classList.remove('open');
@@ -1319,7 +1548,7 @@
 
     window.addEventListener('keydown', e => {
       if (e.key === 'm' || e.key === 'M') { state.muted = !state.muted; render(); return; }
-      const modalOpen = $('shopModal').classList.contains('open') || $('caseModal').classList.contains('open');
+      const modalOpen = $('shopModal').classList.contains('open') || $('caseModal').classList.contains('open') || $('onlineModal').classList.contains('open');
       if (state.turn !== 'player' || state.busy || modalOpen) return;
       if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') fire('player', 'enemy');
       else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') fire('player', 'player');
