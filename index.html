@@ -15,6 +15,10 @@
       --safe: #3b82f6;
       --text: #e9e4f5;
       --muted: #8b80a1;
+      --r-common: #3b82f6;
+      --r-rare: #a855f7;
+      --r-epic: #ef4444;
+      --r-legend: #fbbf24;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -25,6 +29,7 @@
       justify-content: center;
       align-items: center;
       padding: 16px;
+      overflow-x: hidden;
     }
     .app {
       width: 100%;
@@ -48,7 +53,7 @@
       gap: 8px;
     }
     .top-bar h1 { font-size: 18px; letter-spacing: 0.8px; color: var(--accent); }
-    .stats { display: flex; gap: 10px; color: var(--muted); align-items: center; flex-wrap: wrap; }
+    .stats { display: flex; gap: 8px; color: var(--muted); align-items: center; flex-wrap: wrap; }
     .stats span b { color: var(--text); }
     .btn-sm {
       background: transparent;
@@ -61,6 +66,12 @@
       transition: 0.15s;
     }
     .btn-sm:hover { border-color: var(--accent); background: rgba(168,85,247,0.12); }
+    .btn-sm.case-btn {
+      border-color: #d97706;
+      color: #fde047;
+      background: rgba(217, 119, 6, 0.14);
+    }
+    .btn-sm.case-btn:hover { background: rgba(217, 119, 6, 0.28); }
 
     .stage {
       display: grid;
@@ -85,6 +96,61 @@
       z-index: 4;
     }
     .flash.show { opacity: 1; }
+
+    /* Layer chứa hạt hiệu ứng trúng đạn & kết liễu */
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: burst 0.6s ease-out forwards;
+    }
+    @keyframes burst {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0.1); opacity: 0; }
+    }
+    .finisher-banner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 8;
+      text-shadow: 0 0 24px rgba(0,0,0,0.9);
+    }
+    .finisher-banner.show { animation: koPop 1.3s ease-out forwards; }
+    @keyframes koPop {
+      0% { opacity: 0; transform: scale(0.4); }
+      20% { opacity: 1; transform: scale(1.15); }
+      75% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.3); }
+    }
+    .lightning-bolt {
+      position: absolute;
+      top: 0;
+      width: 8px;
+      height: 100%;
+      background: linear-gradient(180deg, #fff, #7dd3fc, transparent);
+      box-shadow: 0 0 26px #38bdf8, 0 0 40px #fff;
+      opacity: 0;
+      animation: boltAnim 0.45s ease-out forwards;
+    }
+    @keyframes boltAnim {
+      0% { opacity: 1; transform: scaleX(1.8); }
+      100% { opacity: 0; transform: scaleX(0.2); }
+    }
 
     .fighter {
       display: flex;
@@ -151,7 +217,6 @@
     .item-btn:hover:not(:disabled) { border-color: var(--accent); background: #2f2445; }
     .item-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Khẩu súng + animation quay & bắn */
     .gun-zone {
       display: flex;
       flex-direction: column;
@@ -174,16 +239,12 @@
     .gun-wrap.aim-enemy { transform: scaleX(-1) rotate(0deg); }
     .gun-wrap.aim-player { transform: scaleX(1) rotate(0deg); }
     .gun-wrap.idle { transform: scaleX(-1) rotate(-10deg); }
-
-    .gun-wrap.spinning {
-      animation: gunSpin 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .gun-wrap.spinning { animation: gunSpin 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes gunSpin {
       0% { transform: rotate(0deg) scale(1); }
       50% { transform: rotate(360deg) scale(1.1); }
       100% { transform: rotate(720deg) scale(1); }
     }
-
     .gun-wrap.recoil-enemy { animation: recoilLeft 0.22s ease-out; }
     .gun-wrap.recoil-player { animation: recoilRight 0.22s ease-out; }
     @keyframes recoilLeft {
@@ -196,10 +257,8 @@
       35% { transform: scaleX(1) translateX(-14px) rotate(-12deg); }
       100% { transform: scaleX(1) translateX(0) rotate(0deg); }
     }
-
     #shotgun { width: 136px; height: 54px; overflow: visible; }
 
-    /* Tia lửa & viên đạn bay */
     .muzzle {
       position: absolute;
       right: -14px;
@@ -304,11 +363,11 @@
       75% { transform: translateX(6px); }
     }
 
-    /* Shop Modal */
+    /* Modals */
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(5, 3, 10, 0.78);
+      background: rgba(5, 3, 10, 0.82);
       display: none;
       justify-content: center;
       align-items: center;
@@ -318,7 +377,9 @@
     .modal-bg.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 500px;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -333,6 +394,18 @@
       padding-bottom: 10px;
       margin-bottom: 14px;
     }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #120f1a;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .tab-btn.active { border-color: var(--accent); color: var(--text); background: rgba(168,85,247,0.16); }
+
     .skin-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -350,7 +423,8 @@
     }
     .skin-card.equipped { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(168,85,247,0.3); }
     .skin-preview { width: 100%; height: 42px; display: flex; justify-content: center; align-items: center; }
-    .skin-name { font-size: 13px; font-weight: 600; }
+    .skin-name { font-size: 13px; font-weight: 600; text-align: center; }
+    .rarity-tag { font-size: 10px; padding: 1px 6px; border-radius: 99px; background: #231c33; color: var(--muted); }
     .skin-btn {
       width: 100%;
       padding: 6px;
@@ -364,6 +438,60 @@
     .skin-btn:hover:not(:disabled) { border-color: var(--accent); }
     .skin-btn.buy { background: var(--accent-dim); border-color: transparent; color: #fff; }
     .skin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* CS:GO Case Roller */
+    .case-window {
+      position: relative;
+      width: 100%;
+      height: 112px;
+      overflow: hidden;
+      background: #0d0a14;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .case-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      transform: translateX(-50%);
+      background: #fde047;
+      box-shadow: 0 0 12px #fbbf24;
+      z-index: 5;
+    }
+    .case-track {
+      display: flex;
+      height: 100%;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px;
+      will-change: transform;
+    }
+    .case-item {
+      min-width: 116px;
+      height: 88px;
+      background: #171224;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      border-bottom: 4px solid var(--r-common);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 6px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .case-item .ci-type { font-size: 10px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .case-item .ci-name { font-size: 12px; font-weight: 700; line-height: 1.25; }
+    .case-result {
+      text-align: center;
+      min-height: 40px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
 
     @media (max-width: 600px) {
       .stage { grid-template-columns: 1fr; }
@@ -382,14 +510,17 @@
         <span>Vòng <b id="roundNum">1</b></span>
         <span>Chuỗi <b id="streakNum">0</b></span>
         <span>Tiền <b id="cashNum">$0</b></span>
-        <button class="btn-sm" id="shopBtn">Shop Skin</button>
+        <button class="btn-sm case-btn" id="caseBtn">Quay Hòm ($150)</button>
+        <button class="btn-sm" id="shopBtn">Kho / Shop</button>
         <button class="btn-sm" id="muteBtn">Âm: Bật (M)</button>
       </div>
     </div>
 
-    <div class="stage">
+    <div class="stage" id="stage">
       <div class="flash" id="flash"></div>
       <div class="bullet" id="bullet"></div>
+      <div class="fx-layer" id="fxLayer"></div>
+      <div class="finisher-banner" id="finisherBanner">KO!</div>
 
       <div class="fighter enemy" id="enemyCard">
         <svg class="avatar" viewBox="0 0 100 100" fill="none">
@@ -461,17 +592,41 @@
     </div>
   </div>
 
-  <!-- Modal Shop Skin -->
+  <!-- Modal Kho đồ / Shop -->
   <div class="modal-bg" id="shopModal">
     <div class="modal">
       <div class="modal-head">
-        <b>Shop Skin Súng</b>
+        <b>Kho đồ & Shop</b>
         <div style="display:flex;align-items:center;gap:10px;">
           <span style="font-size:13px;color:var(--muted)">Tiền: <b id="shopCash" style="color:var(--text)">$0</b></span>
           <button class="btn-sm" id="closeShopBtn">Đóng</button>
         </div>
       </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="skin">Skin súng</button>
+        <button class="tab-btn" data-tab="hit">Hiệu ứng trúng đạn</button>
+        <button class="tab-btn" data-tab="finisher">Hiệu ứng kết liễu</button>
+      </div>
       <div class="skin-grid" id="skinGrid"></div>
+    </div>
+  </div>
+
+  <!-- Modal Quay Hòm CS:GO -->
+  <div class="modal-bg" id="caseModal">
+    <div class="modal">
+      <div class="modal-head">
+        <b>Hòm Vũ Khí & Hiệu Ứng (CS:GO)</b>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:13px;color:var(--muted)">Tiền: <b id="caseCash" style="color:var(--text)">$0</b></span>
+          <button class="btn-sm" id="closeCaseBtn">Đóng</button>
+        </div>
+      </div>
+      <div class="case-window">
+        <div class="case-marker"></div>
+        <div class="case-track" id="caseTrack"></div>
+      </div>
+      <div class="case-result" id="caseResult">Giá quay: <b>$150</b> / lần. Quay trúng đồ mới sẽ tự vào Kho.</div>
+      <button class="btn btn-enemy" style="width:100%" id="rollCaseBtn">Quay hòm ($150)</button>
     </div>
   </div>
 
@@ -484,54 +639,80 @@
       { id: 'smoke', name: 'Thuốc (+1 HP)' }
     ];
 
+    const RARITY_COLOR = {
+      common: '#3b82f6',
+      rare: '#a855f7',
+      epic: '#ef4444',
+      legend: '#fbbf24'
+    };
+
     const SKINS = [
       {
-        id: 'default', name: 'Gỗ Mặc Định', price: 0,
+        id: 'default', name: 'Gỗ Mặc Định', price: 0, rarity: 'common',
         stock: '#5c3a21', stroke: '#3b2312', body: '#3a3347', bodyStroke: '#64587a',
         barrel: '#524a63', under: '#2e2938', pump: '#70472a', tip: '#ef4444'
       },
       {
-        id: 'neon_purple', name: 'Tím Neon', price: 200,
+        id: 'neon_purple', name: 'Tím Neon', price: 200, rarity: 'rare',
         stock: '#2e1065', stroke: '#7e22ce', body: '#1e1b4b', bodyStroke: '#a855f7',
         barrel: '#9333ea', under: '#3b0764', pump: '#c084fc', tip: '#e879f9'
       },
       {
-        id: 'glacier', name: 'Băng Giá', price: 400,
+        id: 'glacier', name: 'Băng Giá', price: 400, rarity: 'rare',
         stock: '#0c4a6e', stroke: '#38bdf8', body: '#164e63', bodyStroke: '#7dd3fc',
         barrel: '#bae6fd', under: '#0284c7', pump: '#38bdf8', tip: '#e0f2fe'
       },
       {
-        id: 'gold', name: 'Vàng Hoàng Kim', price: 700,
+        id: 'gold', name: 'Vàng Hoàng Kim', price: 700, rarity: 'legend',
         stock: '#451a03', stroke: '#d97706', body: '#92400e', bodyStroke: '#fbbf24',
         barrel: '#f59e0b', under: '#78350f', pump: '#fde047', tip: '#fef08a'
       },
       {
-        id: 'bloodmoon', name: 'Huyết Nguyệt', price: 1000,
+        id: 'bloodmoon', name: 'Huyết Nguyệt', price: 1000, rarity: 'epic',
         stock: '#1f090d', stroke: '#991b1b', body: '#450a0a', bodyStroke: '#ef4444',
         barrel: '#b91c1c', under: '#2b0608', pump: '#f87171', tip: '#fca5a5'
       }
     ];
 
+    const HIT_FX = [
+      { id: 'hit_default', name: 'Chớp Đỏ', rarity: 'common', color: '#ef4444', price: 0, desc: 'Cơ bản' },
+      { id: 'hit_purple', name: 'Tia Sét Tím', rarity: 'rare', color: '#a855f7', price: 300, desc: 'Hạt tím neon' },
+      { id: 'hit_ice', name: 'Mảnh Băng', rarity: 'rare', color: '#38bdf8', price: 350, desc: 'Vỡ tinh thể' },
+      { id: 'hit_fire', name: 'Mưa Lửa', rarity: 'epic', color: '#f97316', price: 500, desc: 'Lửa tung tóe' }
+    ];
+
+    const FINISHERS = [
+      { id: 'fin_default', name: 'Mặc Định', rarity: 'common', color: '#ef4444', price: 0, text: 'KO!' },
+      { id: 'fin_gold', name: 'Vụ Nổ Hoàng Kim', rarity: 'legend', color: '#fbbf24', price: 900, text: 'HOÀNG KIM KO!' },
+      { id: 'fin_void', name: 'Hắc Ám Nuốt Chửng', rarity: 'epic', color: '#a855f7', price: 650, text: 'BỊ XÓA SỔ' },
+      { id: 'fin_thunder', name: 'Sấm Sét Trời Giáng', rarity: 'legend', color: '#38bdf8', price: 850, text: 'THIÊN LÔI!' }
+    ];
+
+    // Pool quay hòm
+    const CASE_POOL = [
+      ...SKINS.filter(s => s.id !== 'default').map(s => ({ ...s, kind: 'skin', kindLabel: 'Skin súng', weight: s.rarity === 'legend' ? 6 : s.rarity === 'epic' ? 12 : 25 })),
+      ...HIT_FX.filter(h => h.id !== 'hit_default').map(h => ({ ...h, kind: 'hit', kindLabel: 'Trúng đạn', weight: h.rarity === 'epic' ? 14 : 26 })),
+      ...FINISHERS.filter(f => f.id !== 'fin_default').map(f => ({ ...f, kind: 'finisher', kindLabel: 'Kết liễu', weight: f.rarity === 'legend' ? 6 : 12 }))
+    ];
+
     let ownedSkins = JSON.parse(localStorage.getItem('bm_owned_skins') || '["default"]');
     let equippedSkin = localStorage.getItem('bm_equipped_skin') || 'default';
+    let ownedHits = JSON.parse(localStorage.getItem('bm_owned_hits') || '["hit_default"]');
+    let equippedHit = localStorage.getItem('bm_equipped_hit') || 'hit_default';
+    let ownedFinishers = JSON.parse(localStorage.getItem('bm_owned_finishers') || '["fin_default"]');
+    let equippedFinisher = localStorage.getItem('bm_equipped_finisher') || 'fin_default';
+
+    let currentShopTab = 'skin';
+    let rollingCase = false;
 
     let state = {
-      round: 1,
-      maxHp: 3,
-      pHp: 3,
-      eHp: 3,
-      pItems: [],
-      eItems: [],
-      shells: [],
-      turn: 'player',
-      busy: false,
-      sawed: false,
-      enemyCuffed: false,
-      playerCuffed: false,
-      knownShell: null,
-      playerKnowsCurrent: null,
+      round: 1, maxHp: 3, pHp: 3, eHp: 3,
+      pItems: [], eItems: [], shells: [],
+      turn: 'player', busy: false, sawed: false,
+      enemyCuffed: false, playerCuffed: false,
+      knownShell: null, playerKnowsCurrent: null,
       muted: false,
-      cash: Number(localStorage.getItem('bm_cash') || 0),
+      cash: Number(localStorage.getItem('bm_cash') || 300),
       streak: Number(localStorage.getItem('bm_streak') || 0)
     };
 
@@ -565,6 +746,14 @@
       localStorage.setItem('bm_cash', state.cash);
       localStorage.setItem('bm_streak', state.streak);
     }
+    function saveInventory() {
+      localStorage.setItem('bm_owned_skins', JSON.stringify(ownedSkins));
+      localStorage.setItem('bm_equipped_skin', equippedSkin);
+      localStorage.setItem('bm_owned_hits', JSON.stringify(ownedHits));
+      localStorage.setItem('bm_equipped_hit', equippedHit);
+      localStorage.setItem('bm_owned_finishers', JSON.stringify(ownedFinishers));
+      localStorage.setItem('bm_equipped_finisher', equippedFinisher);
+    }
 
     function applySkin() {
       const s = SKINS.find(x => x.id === equippedSkin) || SKINS[0];
@@ -578,59 +767,266 @@
       $('gTip').setAttribute('fill', s.tip);
     }
 
-    function renderShop() {
-      $('shopCash').textContent = `$${state.cash}`;
-      $('skinGrid').innerHTML = SKINS.map(s => {
-        const owned = ownedSkins.includes(s.id);
-        const eq = equippedSkin === s.id;
-        return `
-          <div class="skin-card ${eq ? 'equipped' : ''}">
-            <div class="skin-preview">
-              <svg viewBox="0 0 140 50" width="110" height="40" fill="none">
-                <path d="M8 32 L38 22 L42 30 L12 44 Z" fill="${s.stock}" stroke="${s.stroke}" stroke-width="1.5"/>
-                <rect x="36" y="18" width="42" height="12" rx="2" fill="${s.body}" stroke="${s.bodyStroke}" stroke-width="1.5"/>
-                <rect x="78" y="17" width="52" height="7" rx="1.5" fill="${s.barrel}"/>
-                <rect x="78" y="25" width="38" height="4" rx="1" fill="${s.under}"/>
-                <rect x="82" y="24" width="22" height="8" rx="2" fill="${s.pump}"/>
-                <circle cx="131" cy="20.5" r="2" fill="${s.tip}"/>
-              </svg>
-            </div>
-            <div class="skin-name">${s.name}</div>
-            ${eq
-              ? `<button class="skin-btn" disabled>Đang dùng</button>`
-              : owned
-                ? `<button class="skin-btn" onclick="equipSkin('${s.id}')">Trang bị</button>`
-                : `<button class="skin-btn buy" ${state.cash < s.price ? 'disabled' : ''} onclick="buySkin('${s.id}')">Mua ($${s.price})</button>`
-            }
-          </div>
-        `;
-      }).join('');
+    function spawnParticles(target, color, count = 18) {
+      const layer = $('fxLayer');
+      const stageRect = $('stage').getBoundingClientRect();
+      const targetRect = $(target === 'enemy' ? 'enemyCard' : 'playerCard').getBoundingClientRect();
+      const cx = targetRect.left - stageRect.left + targetRect.width / 2;
+      const cy = targetRect.top - stageRect.top + targetRect.height / 2;
+
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 35 + Math.random() * 85;
+        p.style.left = `${cx}px`;
+        p.style.top = `${cy}px`;
+        p.style.background = color;
+        p.style.boxShadow = `0 0 10px ${color}`;
+        p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        p.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        layer.appendChild(p);
+        setTimeout(() => p.remove(), 650);
+      }
     }
 
-    function buySkin(id) {
-      const s = SKINS.find(x => x.id === id);
-      if (!s || ownedSkins.includes(id) || state.cash < s.price) return;
-      state.cash -= s.price;
-      ownedSkins.push(id);
-      equippedSkin = id;
+    function triggerFinisher(target) {
+      const f = FINISHERS.find(x => x.id === equippedFinisher) || FINISHERS[0];
+      const banner = $('finisherBanner');
+      banner.textContent = f.text;
+      banner.style.color = f.color;
+      banner.classList.remove('show');
+      void banner.offsetWidth;
+      banner.classList.add('show');
+
+      if (f.id === 'fin_gold') {
+        spawnParticles(target, '#fbbf24', 36);
+        beep(520, 0.25, 'sawtooth', 0.2);
+      } else if (f.id === 'fin_void') {
+        spawnParticles(target, '#a855f7', 34);
+        $('stage').style.filter = 'brightness(0.45)';
+        setTimeout(() => $('stage').style.filter = '', 700);
+        beep(110, 0.45, 'sawtooth', 0.25);
+      } else if (f.id === 'fin_thunder') {
+        const bolt = document.createElement('div');
+        bolt.className = 'lightning-bolt';
+        bolt.style.left = target === 'enemy' ? '22%' : '78%';
+        $('fxLayer').appendChild(bolt);
+        setTimeout(() => bolt.remove(), 500);
+        spawnParticles(target, '#38bdf8', 30);
+        beep(880, 0.1, 'square', 0.2);
+        setTimeout(() => beep(120, 0.35, 'sawtooth', 0.25), 70);
+      } else {
+        spawnParticles(target, '#ef4444', 20);
+      }
+    }
+
+    function flashHit(target) {
+      const hitObj = HIT_FX.find(x => x.id === equippedHit) || HIT_FX[0];
+      const f = $('flash');
+      f.style.background = `${hitObj.color}44`;
+      f.classList.add('show');
+      setTimeout(() => f.classList.remove('show'), 160);
+
+      spawnParticles(target, hitObj.color, hitObj.id === 'hit_default' ? 10 : 22);
+
+      const card = $(target === 'enemy' ? 'enemyCard' : 'playerCard');
+      card.classList.remove('hit');
+      void card.offsetWidth;
+      card.classList.add('hit');
+
+      const app = $('app');
+      app.classList.remove('shake');
+      void app.offsetWidth;
+      app.classList.add('shake');
+    }
+
+    // Shop render
+    function renderShop() {
+      $('shopCash').textContent = `$${state.cash}`;
+      const grid = $('skinGrid');
+      if (currentShopTab === 'skin') {
+        grid.innerHTML = SKINS.map(s => {
+          const owned = ownedSkins.includes(s.id);
+          const eq = equippedSkin === s.id;
+          return `
+            <div class="skin-card ${eq ? 'equipped' : ''}">
+              <div class="skin-preview">
+                <svg viewBox="0 0 140 50" width="110" height="40" fill="none">
+                  <path d="M8 32 L38 22 L42 30 L12 44 Z" fill="${s.stock}" stroke="${s.stroke}" stroke-width="1.5"/>
+                  <rect x="36" y="18" width="42" height="12" rx="2" fill="${s.body}" stroke="${s.bodyStroke}" stroke-width="1.5"/>
+                  <rect x="78" y="17" width="52" height="7" rx="1.5" fill="${s.barrel}"/>
+                  <rect x="78" y="25" width="38" height="4" rx="1" fill="${s.under}"/>
+                  <rect x="82" y="24" width="22" height="8" rx="2" fill="${s.pump}"/>
+                  <circle cx="131" cy="20.5" r="2" fill="${s.tip}"/>
+                </svg>
+              </div>
+              <div class="skin-name">${s.name}</div>
+              ${eq
+                ? `<button class="skin-btn" disabled>Đang dùng</button>`
+                : owned
+                  ? `<button class="skin-btn" onclick="equipItem('skin','${s.id}')">Trang bị</button>`
+                  : `<button class="skin-btn buy" ${state.cash < s.price ? 'disabled' : ''} onclick="buyItem('skin','${s.id}')">Mua ($${s.price})</button>`
+              }
+            </div>`;
+        }).join('');
+      } else if (currentShopTab === 'hit') {
+        grid.innerHTML = HIT_FX.map(h => {
+          const owned = ownedHits.includes(h.id);
+          const eq = equippedHit === h.id;
+          return `
+            <div class="skin-card ${eq ? 'equipped' : ''}">
+              <div style="width:28px;height:28px;border-radius:50%;background:${h.color};box-shadow:0 0 14px ${h.color}"></div>
+              <div class="skin-name">${h.name}</div>
+              <span class="rarity-tag">${h.desc}</span>
+              ${eq
+                ? `<button class="skin-btn" disabled>Đang dùng</button>`
+                : owned
+                  ? `<button class="skin-btn" onclick="equipItem('hit','${h.id}')">Trang bị</button>`
+                  : `<button class="skin-btn buy" ${state.cash < h.price ? 'disabled' : ''} onclick="buyItem('hit','${h.id}')">Mua ($${h.price})</button>`
+              }
+            </div>`;
+        }).join('');
+      } else {
+        grid.innerHTML = FINISHERS.map(f => {
+          const owned = ownedFinishers.includes(f.id);
+          const eq = equippedFinisher === f.id;
+          return `
+            <div class="skin-card ${eq ? 'equipped' : ''}">
+              <div style="font-weight:900;color:${f.color};font-size:15px;">${f.text}</div>
+              <div class="skin-name">${f.name}</div>
+              ${eq
+                ? `<button class="skin-btn" disabled>Đang dùng</button>`
+                : owned
+                  ? `<button class="skin-btn" onclick="equipItem('finisher','${f.id}')">Trang bị</button>`
+                  : `<button class="skin-btn buy" ${state.cash < f.price ? 'disabled' : ''} onclick="buyItem('finisher','${f.id}')">Mua ($${f.price})</button>`
+              }
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function buyItem(kind, id) {
+      const list = kind === 'skin' ? SKINS : kind === 'hit' ? HIT_FX : FINISHERS;
+      const owned = kind === 'skin' ? ownedSkins : kind === 'hit' ? ownedHits : ownedFinishers;
+      const item = list.find(x => x.id === id);
+      if (!item || owned.includes(id) || state.cash < item.price) return;
+      state.cash -= item.price;
+      owned.push(id);
+      if (kind === 'skin') equippedSkin = id;
+      else if (kind === 'hit') equippedHit = id;
+      else equippedFinisher = id;
       saveStats();
-      localStorage.setItem('bm_owned_skins', JSON.stringify(ownedSkins));
-      localStorage.setItem('bm_equipped_skin', equippedSkin);
+      saveInventory();
       beep(660, 0.14);
       applySkin();
       renderShop();
       render();
     }
 
-    function equipSkin(id) {
-      if (!ownedSkins.includes(id)) return;
-      equippedSkin = id;
-      localStorage.setItem('bm_equipped_skin', equippedSkin);
+    function equipItem(kind, id) {
+      if (kind === 'skin' && ownedSkins.includes(id)) equippedSkin = id;
+      else if (kind === 'hit' && ownedHits.includes(id)) equippedHit = id;
+      else if (kind === 'finisher' && ownedFinishers.includes(id)) equippedFinisher = id;
+      saveInventory();
       beep(480, 0.08);
       applySkin();
       renderShop();
     }
 
+    // CS:GO Case Logic
+    function pickWeighted() {
+      const sum = CASE_POOL.reduce((a, b) => a + b.weight, 0);
+      let r = Math.random() * sum;
+      for (const item of CASE_POOL) {
+        if (r < item.weight) return item;
+        r -= item.weight;
+      }
+      return CASE_POOL[0];
+    }
+
+    function buildCaseTrack(winner) {
+      const total = 44;
+      const winIndex = 36;
+      const items = [];
+      for (let i = 0; i < total; i++) {
+        items.push(i === winIndex ? winner : pickWeighted());
+      }
+      $('caseTrack').style.transition = 'none';
+      $('caseTrack').style.transform = 'translateX(0px)';
+      $('caseTrack').innerHTML = items.map(it => `
+        <div class="case-item" style="border-bottom-color:${RARITY_COLOR[it.rarity] || '#3b82f6'}">
+          <span class="ci-type">${it.kindLabel}</span>
+          <span class="ci-name" style="color:${RARITY_COLOR[it.rarity] || '#fff'}">${it.name}</span>
+        </div>
+      `).join('');
+      return winIndex;
+    }
+
+    function openCaseModal() {
+      $('caseCash').textContent = `$${state.cash}`;
+      $('rollCaseBtn').disabled = state.cash < 150 || rollingCase;
+      if (!rollingCase) buildCaseTrack(pickWeighted());
+      $('caseModal').classList.add('open');
+    }
+
+    function rollCase() {
+      if (rollingCase || state.cash < 150) return;
+      rollingCase = true;
+      state.cash -= 150;
+      saveStats();
+      render();
+      $('caseCash').textContent = `$${state.cash}`;
+      $('rollCaseBtn').disabled = true;
+      $('caseResult').innerHTML = 'Đang quay...';
+
+      const winner = pickWeighted();
+      const winIndex = buildCaseTrack(winner);
+
+      const itemW = 124; // 116 + 8 gap
+      const winWidth = $('caseModal').querySelector('.case-window').clientWidth;
+      const jitter = (Math.random() - 0.5) * 60;
+      const offset = winIndex * itemW + 8 + 58 - winWidth / 2 + jitter;
+
+      // Tiếng tạch tạch khi lướt
+      for (let i = 0; i < 14; i++) {
+        setTimeout(() => beep(300 + i * 22, 0.03, 'triangle', 0.08), i * 180 + i * i * 12);
+      }
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          $('caseTrack').style.transition = 'transform 3.8s cubic-bezier(0.12, 0.85, 0.14, 1)';
+          $('caseTrack').style.transform = `translateX(-${offset}px)`;
+        });
+      });
+
+      setTimeout(() => {
+        const ownedArr = winner.kind === 'skin' ? ownedSkins : winner.kind === 'hit' ? ownedHits : ownedFinishers;
+        const already = ownedArr.includes(winner.id);
+        if (already) {
+          const refund = 75;
+          state.cash += refund;
+          saveStats();
+          $('caseResult').innerHTML = `Trúng <b style="color:${RARITY_COLOR[winner.rarity]}">${winner.name}</b> (đã có -> hoàn <b>+$${refund}</b>).`;
+          beep(320, 0.15);
+        } else {
+          ownedArr.push(winner.id);
+          if (winner.kind === 'skin') equippedSkin = winner.id;
+          else if (winner.kind === 'hit') equippedHit = winner.id;
+          else equippedFinisher = winner.id;
+          saveInventory();
+          applySkin();
+          $('caseResult').innerHTML = `Nổ hũ! Nhận <b style="color:${RARITY_COLOR[winner.rarity]}">${winner.name}</b> (${winner.kindLabel}) — đã tự trang bị.`;
+          beep(740, 0.25, 'sawtooth', 0.18);
+        }
+        rollingCase = false;
+        $('caseCash').textContent = `$${state.cash}`;
+        $('rollCaseBtn').disabled = state.cash < 150;
+        render();
+      }, 3950);
+    }
+
+    // Core Game
     function spinGun() {
       const gw = $('gunWrap');
       gw.className = 'gun-wrap spinning';
@@ -719,22 +1115,6 @@
       $('shootSelfBtn').disabled = lock;
     }
 
-    function flashHit(target) {
-      const f = $('flash');
-      f.classList.add('show');
-      setTimeout(() => f.classList.remove('show'), 160);
-
-      const card = $(target === 'enemy' ? 'enemyCard' : 'playerCard');
-      card.classList.remove('hit');
-      void card.offsetWidth;
-      card.classList.add('hit');
-
-      const app = $('app');
-      app.classList.remove('shake');
-      void app.offsetWidth;
-      app.classList.add('shake');
-    }
-
     function usePlayerItem(idx) {
       if (state.turn !== 'player' || state.busy) return;
       const id = state.pItems[idx];
@@ -766,16 +1146,18 @@
 
     function checkEnd() {
       if (state.eHp <= 0) {
+        triggerFinisher('enemy');
         const reward = state.round * 250;
         state.cash += reward;
         state.streak += 1;
         saveStats();
-        log(`Đối thủ gục rồi. Cậu ăn <b>+$${reward}</b>. Chuyển sang vòng tiếp sau 1.5s...`);
+        log(`Đối thủ gục rồi. Cậu ăn <b>+$${reward}</b>. Chuyển sang vòng tiếp...`);
         render();
-        setTimeout(() => startRound(state.round + 1), 1600);
+        setTimeout(() => startRound(state.round + 1), 1800);
         return true;
       }
       if (state.pHp <= 0) {
+        triggerFinisher('player');
         state.streak = 0;
         saveStats();
         log(`Toang rồi. Cậu gục ở vòng ${state.round}. Bấm <b>Chơi lại</b> nếu muốn gỡ.`);
@@ -922,9 +1304,23 @@
     $('closeShopBtn').onclick = () => $('shopModal').classList.remove('open');
     $('shopModal').onclick = e => { if (e.target.id === 'shopModal') $('shopModal').classList.remove('open'); };
 
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentShopTab = btn.dataset.tab;
+        renderShop();
+      };
+    });
+
+    $('caseBtn').onclick = openCaseModal;
+    $('closeCaseBtn').onclick = () => { if (!rollingCase) $('caseModal').classList.remove('open'); };
+    $('rollCaseBtn').onclick = rollCase;
+
     window.addEventListener('keydown', e => {
       if (e.key === 'm' || e.key === 'M') { state.muted = !state.muted; render(); return; }
-      if (state.turn !== 'player' || state.busy || $('shopModal').classList.contains('open')) return;
+      const modalOpen = $('shopModal').classList.contains('open') || $('caseModal').classList.contains('open');
+      if (state.turn !== 'player' || state.busy || modalOpen) return;
       if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') fire('player', 'enemy');
       else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') fire('player', 'player');
       else if (['1','2','3','4'].includes(e.key)) usePlayerItem(Number(e.key) - 1);
