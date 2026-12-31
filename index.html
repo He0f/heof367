@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Buckshot Mayhem</title>
+  <title>Buckshot Mayhem v6</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -32,16 +32,16 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 14px;
+      padding: 12px;
       overflow-x: hidden;
     }
     .app {
       width: 100%;
-      max-width: 920px;
+      max-width: 980px;
       background: linear-gradient(180deg, #161124 0%, #0f0b18 100%);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 18px;
+      padding: 16px;
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
       position: relative;
       transition: transform 0.08s linear;
@@ -55,29 +55,34 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
+      padding-bottom: 11px;
+      margin-bottom: 12px;
       font-size: 13px;
       flex-wrap: wrap;
       gap: 8px;
     }
-    .brand { display: flex; align-items: baseline; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
     .top-bar h1 {
-      font-size: 19px;
+      font-size: 18px;
       letter-spacing: 1px;
-      background: linear-gradient(90deg, #d8b4fe, #a855f7, #ec4899);
+      background: linear-gradient(90deg, #d8b4fe, #a855f7, #f97316);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       font-weight: 900;
     }
-    .sub-ver { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
-    .stats { display: flex; gap: 7px; color: var(--muted); align-items: center; flex-wrap: wrap; }
+    .upd-pill {
+      font-size: 10.5px; color: #fdba74; background: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(249, 115, 22, 0.45); border-radius: 99px;
+      padding: 2px 8px; cursor: pointer; font-weight: 700; transition: 0.15s;
+    }
+    .upd-pill:hover { background: rgba(249, 115, 22, 0.26); transform: translateY(-1px); }
+    .stats { display: flex; gap: 6px; color: var(--muted); align-items: center; flex-wrap: wrap; }
     .stats span b { color: var(--text); }
     .btn-sm {
       background: rgba(255, 255, 255, 0.02);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 7px;
       cursor: pointer;
       font-size: 12px;
@@ -85,49 +90,53 @@
     }
     .btn-sm:hover { border-color: var(--accent); background: rgba(168, 85, 247, 0.15); transform: translateY(-1px); }
     .btn-sm.case-btn {
-      border-color: #d97706;
-      color: #fde047;
+      border-color: #d97706; color: #fde047;
       background: linear-gradient(180deg, rgba(217, 119, 6, 0.22), rgba(146, 64, 14, 0.18));
       font-weight: 600;
     }
     .btn-sm.online-btn {
-      border-color: #10b981;
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.15);
-      font-weight: 600;
+      border-color: #10b981; color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.15); font-weight: 600;
     }
 
     /* Stage */
     .stage {
       display: grid;
-      grid-template-columns: 1fr 220px 1fr;
+      grid-template-columns: 1fr 224px 1fr;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       background:
         radial-gradient(ellipse at 50% 110%, rgba(107, 33, 168, 0.2), transparent 60%),
         linear-gradient(180deg, #100b1a 0%, #090710 100%);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 20px 14px 16px;
-      margin-bottom: 14px;
+      padding: 16px 12px;
+      margin-bottom: 12px;
       position: relative;
       overflow: hidden;
-      min-height: 250px;
-      transition: transform 0.36s cubic-bezier(0.2, 0.85, 0.25, 1), filter 0.2s;
+      min-height: 245px;
+      transition: transform 0.34s cubic-bezier(0.2, 0.85, 0.25, 1), filter 0.2s;
     }
     .stage.multi {
       grid-template-columns: repeat(2, 1fr);
       grid-template-rows: auto auto auto;
-      gap: 10px;
-      min-height: 365px;
+      min-height: 360px;
     }
-    .stage.multi .gun-zone {
+    .stage.multi-8 {
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: auto auto auto;
+      gap: 7px;
+      min-height: 410px;
+    }
+    .stage.multi .gun-zone,
+    .stage.multi-8 .gun-zone {
       grid-column: 1 / -1;
       grid-row: 2;
       height: 92px;
     }
     .stage.tension { transform: scale(1.022); }
-    .stage.dark-void { filter: brightness(0.32) saturate(1.45); }
+    .stage.fin-zoom { transform: scale(1.045); }
+    .stage.dark-void { filter: brightness(0.3) saturate(1.45); }
     .stage.hit-glitch { animation: chromaticGlitch 0.22s steps(2); }
     @keyframes chromaticGlitch {
       0% { filter: hue-rotate(0deg) contrast(1.4); transform: translateX(0); }
@@ -138,28 +147,24 @@
     }
 
     .spotlight {
-      position: absolute;
-      top: -60px; left: 50%;
-      width: 320px; height: 360px;
+      position: absolute; top: -60px; left: 50%; width: 320px; height: 360px;
       background: radial-gradient(ellipse at 50% 0%, rgba(192, 132, 252, 0.22), transparent 68%);
-      pointer-events: none;
-      transform: translateX(-50%);
-      transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s;
-      z-index: 1;
+      pointer-events: none; transform: translateX(-50%);
+      transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s; z-index: 1;
     }
     .spotlight.at-enemy { left: 22%; background: radial-gradient(ellipse at 50% 0%, rgba(248, 113, 113, 0.2), transparent 68%); }
     .spotlight.at-player { left: 78%; background: radial-gradient(ellipse at 50% 0%, rgba(168, 85, 247, 0.25), transparent 68%); }
-    .stage.multi .spotlight { left: 50%; width: 520px; }
+    .stage.multi .spotlight, .stage.multi-8 .spotlight { left: 50%; width: 560px; }
 
     .vignette {
       position: absolute; inset: 0; pointer-events: none; z-index: 4;
-      box-shadow: inset 0 0 65px rgba(0, 0, 0, 0.85);
-      transition: box-shadow 0.25s;
+      box-shadow: inset 0 0 65px rgba(0, 0, 0, 0.85); transition: box-shadow 0.25s;
     }
     .vignette.frost { box-shadow: inset 0 0 95px rgba(56, 189, 248, 0.78); }
     .vignette.fire { box-shadow: inset 0 0 95px rgba(249, 115, 22, 0.78); }
     .vignette.purple { box-shadow: inset 0 0 95px rgba(168, 85, 247, 0.82); }
     .vignette.jade { box-shadow: inset 0 0 95px rgba(16, 185, 129, 0.78); }
+    .vignette.crimson { box-shadow: inset 0 0 110px rgba(220, 38, 38, 0.88); }
     .vignette.danger-pulse { animation: heartVignette 1.15s ease-in-out infinite; }
     @keyframes heartVignette {
       0%, 100% { box-shadow: inset 0 0 65px rgba(0, 0, 0, 0.85); }
@@ -174,22 +179,43 @@
     .flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 6; transition: opacity 0.14s ease-out; }
     .flash.show { opacity: 1; transition: none; }
 
+    /* Final Bullet Finisher Banner */
+    .kill-banner {
+      position: absolute; inset: 0; z-index: 9; pointer-events: none;
+      display: none; flex-direction: column; justify-content: center; align-items: center;
+      background: radial-gradient(circle, rgba(220, 38, 38, 0.25), rgba(4, 2, 10, 0.78));
+      animation: killPop 1.35s ease-out forwards;
+    }
+    .kill-banner.show { display: flex; }
+    .kill-banner .kb-top {
+      font-size: 11px; letter-spacing: 4px; color: #fde047; font-weight: 800; text-transform: uppercase;
+      text-shadow: 0 0 12px rgba(251,191,36,0.7);
+    }
+    .kill-banner .kb-main {
+      font-size: 28px; font-weight: 900; letter-spacing: 2px; color: #fff;
+      text-shadow: 0 0 26px #ef4444, 0 4px 0 #7f1d1d; text-align: center;
+    }
+    @keyframes killPop {
+      0% { opacity: 0; transform: scale(1.25); }
+      14% { opacity: 1; transform: scale(1); }
+      78% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.95); }
+    }
+
     /* Fighter Card */
     .fighter {
       display: flex; flex-direction: column; align-items: center;
-      padding: 10px 8px; border-radius: 14px; border: 1px solid transparent;
+      padding: 9px 6px; border-radius: 13px; border: 1px solid transparent;
       transition: border-color 0.25s, background 0.25s, transform 0.2s, opacity 0.3s;
       position: relative; z-index: 2;
     }
     .fighter.active {
-      background: rgba(168, 85, 247, 0.09);
-      border-color: rgba(168, 85, 247, 0.5);
-      box-shadow: 0 0 24px rgba(168, 85, 247, 0.16);
+      background: rgba(168, 85, 247, 0.09); border-color: rgba(168, 85, 247, 0.5);
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.16);
     }
     .fighter.enemy.active {
-      background: rgba(239, 68, 68, 0.07);
-      border-color: rgba(239, 68, 68, 0.4);
-      box-shadow: 0 0 24px rgba(239, 68, 68, 0.12);
+      background: rgba(239, 68, 68, 0.07); border-color: rgba(239, 68, 68, 0.4);
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.12);
     }
     .fighter.hit { animation: hitRecoil 0.36s cubic-bezier(0.2, 0.9, 0.25, 1); }
     @keyframes hitRecoil {
@@ -198,7 +224,7 @@
       52% { transform: translateX(8px) rotate(2deg); filter: brightness(1.2); }
       100% { transform: none; filter: none; }
     }
-    .fighter.defeated { opacity: 0.3; filter: grayscale(0.85); transform: scale(0.92); }
+    .fighter.defeated { opacity: 0.28; filter: grayscale(0.85); transform: scale(0.92); }
     .fighter.heal-pulse { animation: healGlow 0.55s ease-out; }
     @keyframes healGlow {
       0% { box-shadow: 0 0 0 rgba(16,185,129,0); }
@@ -212,63 +238,95 @@
       92% { transform: scale(0.98); }
     }
 
+    /* Emote Bubble */
+    .emote-bubble {
+      position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      background: rgba(24, 18, 38, 0.96); border: 1px solid #a855f7;
+      border-radius: 99px; padding: 3px 9px; font-size: 12px; font-weight: 700;
+      color: #f3e8ff; white-space: nowrap; z-index: 12; pointer-events: none;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+      animation: emoteFloat 2.1s ease-out forwards;
+    }
+    @keyframes emoteFloat {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.7); }
+      14% { opacity: 1; transform: translate(-50%, -14px) scale(1.08); }
+      80% { opacity: 1; transform: translate(-50%, -24px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -36px) scale(0.9); }
+    }
+
     .avatar {
-      width: 90px; height: 90px; margin-bottom: 5px;
+      width: 86px; height: 86px; margin-bottom: 4px;
       animation: floatIdle 3.2s ease-in-out infinite;
       filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
     }
-    .stage.multi .avatar { width: 68px; height: 68px; }
-    @keyframes floatIdle {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-    .fighter-name { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center; }
-    .char-sub { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
-    .hp { font-size: 17px; letter-spacing: 2px; color: #f87171; margin: 3px 0; text-shadow: 0 0 10px rgba(248,113,113,0.35); }
+    .stage.multi .avatar { width: 64px; height: 64px; }
+    .stage.multi-8 .avatar { width: 52px; height: 52px; }
+    @keyframes floatIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .fighter-name { font-weight: 700; font-size: 12.5px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; }
+    .stage.multi-8 .fighter-name { font-size: 11px; }
+    .char-sub { font-size: 10px; color: var(--muted); margin-top: 1px; text-align: center; }
+    .hp { font-size: 16px; letter-spacing: 2px; color: #f87171; margin: 2px 0; text-shadow: 0 0 10px rgba(248,113,113,0.35); }
+    .stage.multi-8 .hp { font-size: 13px; letter-spacing: 1px; }
     .badge {
-      display: inline-block; padding: 1px 6px; border-radius: 99px;
-      font-size: 9.5px; font-weight: 700; background: #2d2240; color: #d8b4fe;
+      display: inline-block; padding: 1px 5px; border-radius: 99px;
+      font-size: 9px; font-weight: 700; background: #2d2240; color: #d8b4fe;
       border: 1px solid rgba(216,180,254,0.25);
     }
     .badge.cuff { background: #1e293b; color: #cbd5e1; border-color: #64748b; }
-    .badge.saw { background: rgba(239,68,68,0.2); color: #fca5a5; border-color: #ef4444; animation: pulseBadge 0.9s infinite; }
+    .badge.saw { background: rgba(239,68,68,0.2); color: #fca5a5; border-color: #ef4444; }
     .badge.dead { background: #3f1515; color: #fca5a5; border-color: #7f1d1d; }
     .badge.revive { background: rgba(249,115,22,0.22); color: #fdba74; border-color: #f97316; }
-    @keyframes pulseBadge { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
-    .items { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; min-height: 26px; margin-top: 5px; }
+    .items { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; min-height: 22px; margin-top: 4px; }
     .item-btn {
       background: linear-gradient(180deg, #271f3b, #1d162c);
       border: 1px solid var(--border); color: var(--text);
-      padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+      padding: 3px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 600;
       cursor: pointer; transition: 0.15s;
     }
+    .stage.multi-8 .item-btn { font-size: 9.5px; padding: 2px 5px; }
     .item-btn:hover:not(:disabled) { border-color: var(--accent); background: #332550; transform: translateY(-1px); }
     .item-btn:disabled { opacity: 0.42; cursor: not-allowed; }
     .skill-btn {
-      margin-top: 6px;
+      margin-top: 5px;
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 182, 212, 0.2));
-      border: 1px solid rgba(52, 211, 153, 0.55);
-      color: #a7f3d0;
-      padding: 4px 10px;
-      border-radius: 99px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.16s;
+      border: 1px solid rgba(52, 211, 153, 0.55); color: #a7f3d0;
+      padding: 3px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 700;
+      cursor: pointer; transition: 0.16s;
     }
-    .skill-btn:hover:not(:disabled) { background: rgba(16, 185, 129, 0.35); transform: translateY(-1px); }
-    .skill-btn:disabled { opacity: 0.38; cursor: not-allowed; filter: grayscale(0.5); }
+    .skill-btn:hover:not(:disabled) { background: rgba(16, 185, 129, 0.35); }
+    .skill-btn:disabled { opacity: 0.38; cursor: not-allowed; }
 
-    /* Gun zone */
+    /* Gun zone + Aura */
     .gun-zone {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 8px; position: relative; z-index: 5; height: 124px;
+      gap: 7px; position: relative; z-index: 5; height: 120px;
     }
     .gun-wrap {
       position: relative; display: flex; align-items: center; justify-content: center;
       width: 196px; height: 70px;
       transition: transform 0.34s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+    .gun-aura {
+      position: absolute; width: 170px; height: 54px; border-radius: 99px;
+      pointer-events: none; opacity: 0; z-index: -1;
+      transition: opacity 0.3s, background 0.3s, box-shadow 0.3s;
+    }
+    .gun-aura.on {
+      opacity: 0.72;
+      animation: auraPulse 1.9s ease-in-out infinite;
+    }
+    .gun-aura.legend {
+      opacity: 0.92;
+      animation: auraPulseLegend 1.4s ease-in-out infinite;
+    }
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(0.95); filter: blur(11px); opacity: 0.52; }
+      50% { transform: scale(1.08); filter: blur(16px); opacity: 0.85; }
+    }
+    @keyframes auraPulseLegend {
+      0%, 100% { transform: scale(0.96) rotate(-1deg); filter: blur(12px); opacity: 0.7; }
+      50% { transform: scale(1.14) rotate(1deg); filter: blur(18px); opacity: 1; }
     }
     .gun-wrap.idle { transform: rotate(-10deg) scaleX(1); }
     .gun-wrap.spinning { animation: gunSpin 0.52s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -277,7 +335,7 @@
       45% { transform: rotate(360deg) scale(1.16); }
       100% { transform: rotate(720deg) scale(1); }
     }
-    #shotgun { width: 186px; height: 64px; overflow: visible; transition: filter 0.3s; }
+    #shotgun { width: 186px; height: 64px; overflow: visible; transition: filter 0.3s; position: relative; z-index: 2; }
 
     .turn-pill {
       font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
@@ -291,17 +349,16 @@
     .table {
       background: linear-gradient(180deg, #120d1d, #0d0a15);
       border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 14px; text-align: center; margin-bottom: 12px;
+      padding: 10px 12px; text-align: center; margin-bottom: 10px;
     }
-    .shells { display: flex; justify-content: center; gap: 9px; margin: 9px 0 7px; flex-wrap: wrap; min-height: 34px; }
+    .shells { display: flex; justify-content: center; gap: 8px; margin: 8px 0 6px; flex-wrap: wrap; min-height: 30px; }
     .shell {
-      width: 17px; height: 32px; border-radius: 4px 4px 2px 2px;
+      width: 16px; height: 30px; border-radius: 4px 4px 2px 2px;
       border: 1px solid rgba(255,255,255,0.2); position: relative;
     }
     .shell::after {
-      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 8px;
-      background: linear-gradient(90deg, #b45309, #f59e0b, #78350f);
-      border-radius: 0 0 2px 2px;
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 7px;
+      background: linear-gradient(90deg, #b45309, #f59e0b, #78350f); border-radius: 0 0 2px 2px;
     }
     .shell.live { background: linear-gradient(#ef4444, #991b1b); box-shadow: 0 0 12px rgba(239,68,68,0.55); }
     .shell.blank { background: linear-gradient(#60a5fa, #1e3a8a); box-shadow: 0 0 12px rgba(59,130,246,0.55); }
@@ -317,28 +374,52 @@
       45% { transform: scale(1.26) translateY(-4px); filter: brightness(2.2); }
       100% { transform: scale(1); filter: brightness(1); }
     }
-    .log { min-height: 32px; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+    .log { min-height: 28px; color: var(--muted); font-size: 13px; line-height: 1.4; }
     .log b { color: var(--text); }
 
-    .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; margin-bottom: 10px; }
     .btn {
-      padding: 12px; border: none; border-radius: 10px;
-      font-size: 13.5px; font-weight: 700; letter-spacing: 0.2px;
-      cursor: pointer; transition: 0.15s;
+      padding: 10px; border: none; border-radius: 10px;
+      font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.15s;
     }
     .btn:active:not(:disabled) { transform: scale(0.98); }
     .btn:disabled { opacity: 0.36; cursor: not-allowed; }
     .btn-enemy {
       background: linear-gradient(135deg, #7e22ce, #a855f7);
-      color: #fff; box-shadow: 0 6px 18px rgba(168,85,247,0.28);
+      color: #fff; box-shadow: 0 6px 16px rgba(168,85,247,0.25);
     }
     .btn-enemy:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
     .btn-self { background: #201930; color: var(--text); border: 1px solid #3c2f59; }
-    .btn-self:hover:not(:disabled) { border-color: var(--accent); background: #2c2242; transform: translateY(-1px); }
+    .btn-self:hover:not(:disabled) { border-color: var(--accent); background: #2c2242; }
+
+    /* Chat & Emotes */
+    .social-panel {
+      background: #0d0916; border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 10px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .emote-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .emote-bar span.elbl { font-size: 11px; color: var(--muted); margin-right: 2px; }
+    .emote-btn {
+      background: #1b1429; border: 1px solid var(--border); color: var(--text);
+      padding: 3px 8px; border-radius: 99px; font-size: 11.5px; cursor: pointer; transition: 0.14s;
+    }
+    .emote-btn:hover { border-color: var(--accent); background: #2b1e44; transform: translateY(-1px); }
+    .chat-box {
+      max-height: 86px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
+      font-size: 12px; color: #cbd5e1; padding: 2px 4px;
+    }
+    .chat-line b { color: #d8b4fe; }
+    .chat-line.sys { color: #94a3b8; font-style: italic; }
+    .chat-input-row { display: flex; gap: 6px; }
+    .chat-input {
+      flex: 1; background: #140f21; border: 1px solid var(--border); color: var(--text);
+      padding: 6px 10px; border-radius: 8px; font-size: 12.5px; outline: none;
+    }
+    .chat-input:focus { border-color: var(--accent); }
 
     .footer {
       display: flex; justify-content: space-between; align-items: center;
-      margin-top: 12px; font-size: 12px; color: var(--muted); flex-wrap: wrap; gap: 8px;
+      margin-top: 10px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; gap: 8px;
     }
 
     .shake-light { animation: shakeL 0.22s; }
@@ -348,7 +429,7 @@
       50% { transform: translate(4px, -2px); }
       75% { transform: translate(-2px, 1px); }
     }
-    .shake-heavy { animation: shakeH 0.4s cubic-bezier(0.36,0.07,0.19,0.97); }
+    .shake-heavy { animation: shakeH 0.42s cubic-bezier(0.36,0.07,0.19,0.97); }
     @keyframes shakeH {
       0%,100% { transform: translate(0,0) rotate(0deg); }
       15% { transform: translate(-12px, 6px) rotate(-1.1deg); }
@@ -366,12 +447,12 @@
     }
     .modal-bg.open { display: flex; }
     .modal {
-      width: 100%; max-width: 620px; max-height: 88vh; overflow-y: auto;
+      width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
       background: linear-gradient(180deg, #181226, #100c19);
       border: 1px solid var(--border); border-radius: 16px; padding: 18px;
       box-shadow: 0 28px 80px rgba(0,0,0,0.9);
     }
-    .modal.small { max-width: 380px; }
+    .modal.small { max-width: 400px; }
     .modal-head {
       display: flex; justify-content: space-between; align-items: center;
       border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; gap: 8px;
@@ -386,12 +467,11 @@
     .skin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .skin-card {
       background: #120e1c; border: 1px solid var(--border); border-radius: 11px;
-      padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px;
-      text-align: center;
+      padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
     }
     .skin-card.equipped { border-color: var(--accent); box-shadow: 0 0 18px rgba(168,85,247,0.22); }
     .skin-preview { width: 100%; height: 54px; display: flex; justify-content: center; align-items: center; }
-    .skin-name { font-size: 13px; font-weight: 700; text-align: center; }
+    .skin-name { font-size: 13px; font-weight: 700; }
     .char-stats { font-size: 11px; color: #a7f3d0; line-height: 1.35; }
     .rarity-tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: #231c33; text-transform: uppercase; }
     .card-btns { display: flex; gap: 6px; width: 100%; margin-top: 2px; }
@@ -403,21 +483,35 @@
     .skin-btn.preview { flex: 0 0 auto; padding: 6px 9px; background: #171224; color: var(--muted); }
     .skin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* Target picker */
     .target-list { display: flex; flex-direction: column; gap: 8px; }
+    .upd-list { display: flex; flex-direction: column; gap: 9px; font-size: 13px; line-height: 1.5; color: #d8d0ec; }
+    .upd-item { background: #120d1d; border: 1px solid var(--border); border-left: 3px solid #a855f7; border-radius: 8px; padding: 9px 11px; }
+    .upd-item.hallow { border-left-color: #f97316; }
+    .upd-item b { color: #fff; }
 
     /* Case */
     .case-window {
-      position: relative; width: 100%; height: 118px; overflow: hidden;
-      background: #0a0710; border: 2px solid var(--border); border-radius: 11px; margin-bottom: 14px;
+      position: relative; width: 100%; height: 122px; overflow: hidden;
+      background: #0a0710; border: 2px solid var(--border); border-radius: 11px; margin-bottom: 12px;
+      transition: border-color 0.18s, box-shadow 0.18s;
     }
+    .case-window.rolling {
+      box-shadow: inset 0 0 28px rgba(168, 85, 247, 0.3), 0 0 18px rgba(168, 85, 247, 0.25);
+    }
+    .case-window.win-epic { border-color: #ef4444; box-shadow: 0 0 28px rgba(239, 68, 68, 0.55); }
+    .case-window.win-legend { border-color: #fbbf24; box-shadow: 0 0 36px rgba(251, 191, 36, 0.72); }
     .case-marker {
       position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; transform: translateX(-50%);
       background: #fde047; box-shadow: 0 0 14px #fbbf24; z-index: 5;
     }
+    .case-marker::before, .case-marker::after {
+      content: ''; position: absolute; left: -6px; border: 7px solid transparent;
+    }
+    .case-marker::before { top: 0; border-top-color: #fde047; }
+    .case-marker::after { bottom: 0; border-bottom-color: #fde047; }
     .case-track { display: flex; height: 100%; align-items: center; gap: 8px; padding: 0 8px; will-change: transform; }
     .case-item {
-      width: 116px; min-width: 116px; height: 92px;
+      width: 116px; min-width: 116px; height: 94px;
       background: linear-gradient(180deg, #1a1429, #100c19);
       border-radius: 9px; border: 1px solid var(--border); border-bottom: 4px solid var(--r-common);
       display: flex; flex-direction: column; justify-content: center; align-items: center;
@@ -425,7 +519,7 @@
     }
     .case-item .ci-type { font-size: 9px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
     .case-item .ci-name { font-size: 12px; font-weight: 700; line-height: 1.25; }
-    .case-item.win-pop { transform: scale(1.06); box-shadow: 0 0 22px rgba(251,191,36,0.45); border-color: #fde047; }
+    .case-item.win-pop { transform: scale(1.08); box-shadow: 0 0 26px rgba(251,191,36,0.55); border-color: #fde047; transition: transform 0.25s; }
     .case-result { text-align: center; min-height: 44px; font-size: 14px; margin-bottom: 12px; }
 
     /* Online */
@@ -453,11 +547,14 @@
     }
     .online-status { font-size: 13px; color: var(--muted); text-align: center; min-height: 18px; }
 
+    @media (max-width: 720px) {
+      .stage.multi-8 { grid-template-columns: repeat(2, 1fr); }
+    }
     @media (max-width: 640px) {
-      .stage:not(.multi) { grid-template-columns: 1fr; }
-      .stage:not(.multi) .gun-zone { order: 2; height: 96px; }
-      .stage:not(.multi) .fighter.enemy { order: 1; }
-      .stage:not(.multi) .fighter.player { order: 3; }
+      .stage:not(.multi):not(.multi-8) { grid-template-columns: 1fr; }
+      .stage:not(.multi):not(.multi-8) .gun-zone { order: 2; height: 96px; }
+      .stage:not(.multi):not(.multi-8) .fighter.enemy { order: 1; }
+      .stage:not(.multi):not(.multi-8) .fighter.player { order: 3; }
       .skin-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -467,14 +564,14 @@
     <div class="top-bar">
       <div class="brand">
         <h1>BUCKSHOT MAYHEM</h1>
-        <span class="sub-ver">v5</span>
+        <button class="upd-pill" id="updBtn">v6 • Chi tiết</button>
       </div>
       <div class="stats">
         <span>Vòng <b id="roundNum">1</b></span>
         <span>Chuỗi <b id="streakNum">0</b></span>
         <span>Thắng <b id="winsNum">0</b></span>
         <span>Tiền <b id="cashNum">$0</b></span>
-        <button class="btn-sm online-btn" id="onlineBtn">Phòng 2–4 người</button>
+        <button class="btn-sm online-btn" id="onlineBtn">Phòng 2–8 người</button>
         <button class="btn-sm case-btn" id="caseBtn">Quay Hòm ($150)</button>
         <button class="btn-sm" id="shopBtn">Kho / Shop</button>
         <button class="btn-sm" id="muteBtn">Âm: Bật (M)</button>
@@ -486,12 +583,17 @@
       <div class="scanlines"></div>
       <div class="vignette" id="vignette"></div>
       <div class="flash" id="flash"></div>
+      <div class="kill-banner" id="killBanner">
+        <div class="kb-top" id="kbTop">VIÊN ĐẠN CUỐI</div>
+        <div class="kb-main" id="kbMain">KẾT LIỄU!</div>
+      </div>
       <canvas id="fxCanvas"></canvas>
 
       <div id="seatsTop" style="display:contents"></div>
 
       <div class="gun-zone">
         <div class="gun-wrap idle" id="gunWrap">
+          <div class="gun-aura" id="gunAura"></div>
           <svg id="shotgun" viewBox="0 0 180 62" fill="none"></svg>
         </div>
         <span class="turn-pill your-turn" id="turnText">Lượt cậu</span>
@@ -508,13 +610,48 @@
 
     <div class="actions" id="actionsBar"></div>
 
+    <div class="social-panel">
+      <div class="emote-bar">
+        <span class="elbl">Emote:</span>
+        <button class="emote-btn" onclick="sendEmote('😏','Cười đểu')">😏 Cười đểu</button>
+        <button class="emote-btn" onclick="sendEmote('🐔','Gà quá')">🐔 Gà quá</button>
+        <button class="emote-btn" onclick="sendEmote('💀','Sợ chưa')">💀 Sợ chưa</button>
+        <button class="emote-btn" onclick="sendEmote('🔥','Bắn đi')">🔥 Bắn đi</button>
+        <button class="emote-btn" onclick="sendEmote('🧂','Cay à')">🧂 Cay à</button>
+        <button class="emote-btn" onclick="sendEmote('🦇','GG')">🦇 GG</button>
+      </div>
+      <div class="chat-box" id="chatBox"></div>
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chatInput" maxlength="100" placeholder="Nhắn gì đó (Enter để gửi)..." />
+        <button class="btn-sm" id="chatSendBtn">Gửi</button>
+      </div>
+    </div>
+
     <div class="footer">
       <span id="modeLabel">Chế độ: <b>Đánh máy</b> • Phím: <b>A/←</b> bắn • <b>D/→</b> tự bắn • <b>1-4</b> đồ • <b>M</b> âm</span>
       <button class="btn-sm" id="restartBtn">Chơi lại</button>
     </div>
   </div>
 
-  <!-- Modal chọn mục tiêu (Còng / Hàn Băng / Cướp đồ) -->
+  <!-- Modal Chi tiết bản cập nhật -->
+  <div class="modal-bg" id="updModal">
+    <div class="modal">
+      <div class="modal-head">
+        <b>Chi tiết bản cập nhật v6 (Halloween)</b>
+        <button class="btn-sm" id="closeUpdBtn">Đóng</button>
+      </div>
+      <div class="upd-list">
+        <div class="upd-item hallow"><b>Chủ đề Halloween:</b> Thêm nhân vật <b>Vampire</b> (nội tại Hút Huyết: bắn trúng đạn thật 25% hồi 1 HP), <b>Bí Ngô Ma</b> (chủ động Hù Ma làm rơi đồ đối thủ), skin súng <b>Hallow Dơi Đêm</b>, hiệu ứng <b>Ma Trơi Bí Ngô</b> (đạn rỗng), <b>Bầy Dơi Đêm</b> (trúng đạn), và kết liễu <b>Huyết Nguyệt Ma Cà Rồng</b>.</div>
+        <div class="upd-item"><b>Phòng 2–8 người:</b> Nâng giới hạn phòng multiplayer lên 8 người, lưới bàn tự thu gọn gọn gàng khi đông.</div>
+        <div class="upd-item"><b>Chat & Emote chọc ghẹo:</b> Thêm khung chat realtime trong phòng và 6 emote bay thẳng lên đầu nhân vật để cà khịa.</div>
+        <div class="upd-item"><b>Aura cho skin súng:</b> Mỗi skin súng từ Rare trở lên có vòng aura tỏa sáng xung quanh súng theo màu riêng, hiện theo lượt người cầm súng.</div>
+        <div class="upd-item"><b>Kết liễu viên đạn cuối:</b> Khi viên đạn cuối cùng trong băng hạ gục đối thủ, camera phóng vào kèm banner <b>KẾT LIỄU VIÊN CUỐI</b> và hoạt ảnh kết liễu.</div>
+        <div class="upd-item"><b>Nâng cấp quay hòm:</b> Hiệu ứng viền sáng theo độ hiếm khi dừng, âm thanh đổi cao độ, và chớp màu mừng khi trúng đồ Epic / Legend.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal chọn mục tiêu -->
   <div class="modal-bg" id="targetModal">
     <div class="modal small">
       <div class="modal-head">
@@ -525,20 +662,20 @@
     </div>
   </div>
 
-  <!-- Modal Online 2-4 người -->
+  <!-- Modal Online 2-8 người -->
   <div class="modal-bg" id="onlineModal">
     <div class="modal">
       <div class="modal-head">
-        <b>Phòng Multiplayer (2–4 người)</b>
+        <b>Phòng Multiplayer (2–8 người)</b>
         <button class="btn-sm" id="closeOnlineBtn">Đóng</button>
       </div>
       <div class="online-box">
         <div class="online-row">
           <input type="text" class="online-input" id="nickInput" maxlength="12" placeholder="Tên của cậu (ví dụ: Heof)" />
         </div>
-        <button class="btn btn-enemy" id="createRoomBtn">Tạo phòng (tối đa 4 người)</button>
+        <button class="btn btn-enemy" id="createRoomBtn">Tạo phòng (tối đa 8 người)</button>
         <div id="hostRoomInfo" style="display:none;">
-          <div style="font-size:12px;color:var(--muted);margin-bottom:5px;text-align:center;">Gửi mã này cho tối đa 3 người bạn:</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:5px;text-align:center;">Gửi mã này cho tối đa 7 người bạn:</div>
           <div class="room-code-display" id="roomCodeText">-----</div>
         </div>
         <div style="text-align:center;color:var(--muted);font-size:12px;">— hoặc vào phòng có sẵn —</div>
@@ -585,7 +722,7 @@
           <button class="btn-sm" id="closeCaseBtn">Đóng</button>
         </div>
       </div>
-      <div class="case-window">
+      <div class="case-window" id="caseWindow">
         <div class="case-marker"></div>
         <div class="case-track" id="caseTrack"></div>
       </div>
@@ -608,40 +745,46 @@
     const RARITY_LABEL = { common: 'Thường', rare: 'Hiếm', epic: 'Sử thi', legend: 'Huyền thoại' };
 
     const SKINS = [
-      { id: 'default', name: 'Gỗ Mặc Định', price: 0, rarity: 'common', stock: '#613c21', stroke: '#3b2312', body: '#363042', bodyStroke: '#64587a', barrel: '#5a526b', under: '#282332', pump: '#7a4b29', tip: '#ef4444', accent: '#94a3b8', glow: 'none' },
-      { id: 'neon_purple', name: 'Tím Neon', price: 200, rarity: 'rare', stock: '#2e1065', stroke: '#7e22ce', body: '#1e1b4b', bodyStroke: '#a855f7', barrel: '#9333ea', under: '#3b0764', pump: '#c084fc', tip: '#e879f9', accent: '#d8b4fe', glow: 'drop-shadow(0 0 10px rgba(168,85,247,0.65))' },
-      { id: 'sakura', name: 'Hoa Anh Đào', price: 360, rarity: 'rare', stock: '#831843', stroke: '#f472b6', body: '#4a044e', bodyStroke: '#fbcfe8', barrel: '#f9a8d4', under: '#9d174d', pump: '#fdf2f8', tip: '#fb7185', accent: '#fce7f3', glow: 'drop-shadow(0 0 11px rgba(244,114,182,0.72))' },
-      { id: 'glacier', name: 'Băng Giá', price: 400, rarity: 'rare', stock: '#0c4a6e', stroke: '#38bdf8', body: '#164e63', bodyStroke: '#7dd3fc', barrel: '#bae6fd', under: '#0284c7', pump: '#38bdf8', tip: '#e0f2fe', accent: '#e0f2fe', glow: 'drop-shadow(0 0 10px rgba(56,189,248,0.65))' },
-      { id: 'toxic', name: 'Độc Lục Bảo', price: 450, rarity: 'rare', stock: '#052e16', stroke: '#22c55e', body: '#14532d', bodyStroke: '#4ade80', barrel: '#16a34a', under: '#064e3b', pump: '#86efac', tip: '#bef264', accent: '#86efac', glow: 'drop-shadow(0 0 11px rgba(74,222,128,0.7))' },
-      { id: 'cyber_pink', name: 'Cyber Hồng', price: 500, rarity: 'epic', stock: '#3b0764', stroke: '#ec4899', body: '#1e1b4b', bodyStroke: '#f472b6', barrel: '#db2777', under: '#06b6d4', pump: '#67e8f9', tip: '#fdf2f8', accent: '#22d3ee', glow: 'drop-shadow(0 0 12px rgba(236,72,153,0.78))' },
-      { id: 'void', name: 'Hư Không', price: 550, rarity: 'epic', stock: '#0b0614', stroke: '#9333ea', body: '#0f071f', bodyStroke: '#c084fc', barrel: '#1e1036', under: '#090312', pump: '#a855f7', tip: '#f0abfc', accent: '#c084fc', glow: 'drop-shadow(0 0 12px rgba(192,132,252,0.82))' },
-      { id: 'pearl', name: 'Ngọc Trai Đêm', price: 650, rarity: 'epic', stock: '#1e293b', stroke: '#e2e8f0', body: '#334155', bodyStroke: '#f8fafc', barrel: '#cbd5e1', under: '#475569', pump: '#f1f5f9', tip: '#38bdf8', accent: '#f8fafc', glow: 'drop-shadow(0 0 12px rgba(226,232,240,0.68))' },
-      { id: 'gold', name: 'Vàng Hoàng Kim', price: 700, rarity: 'legend', stock: '#451a03', stroke: '#d97706', body: '#92400e', bodyStroke: '#fbbf24', barrel: '#f59e0b', under: '#78350f', pump: '#fde047', tip: '#fef08a', accent: '#fde047', glow: 'drop-shadow(0 0 13px rgba(251,191,36,0.8))' },
-      { id: 'phoenix_gun', name: 'Xích Phượng', price: 880, rarity: 'legend', stock: '#431407', stroke: '#f97316', body: '#7c2d12', bodyStroke: '#fbbf24', barrel: '#ea580c', under: '#290c04', pump: '#fde047', tip: '#fef08a', accent: '#fb923c', glow: 'drop-shadow(0 0 14px rgba(249,115,22,0.88))' },
-      { id: 'bloodmoon', name: 'Huyết Nguyệt', price: 1000, rarity: 'legend', stock: '#1f090d', stroke: '#991b1b', body: '#450a0a', bodyStroke: '#ef4444', barrel: '#b91c1c', under: '#2b0608', pump: '#f87171', tip: '#fca5a5', accent: '#f87171', glow: 'drop-shadow(0 0 13px rgba(239,68,68,0.82))' }
+      { id: 'default', name: 'Gỗ Mặc Định', price: 0, rarity: 'common', aura: '', stock: '#613c21', stroke: '#3b2312', body: '#363042', bodyStroke: '#64587a', barrel: '#5a526b', under: '#282332', pump: '#7a4b29', tip: '#ef4444', accent: '#94a3b8', glow: 'none' },
+      { id: 'neon_purple', name: 'Tím Neon', price: 200, rarity: 'rare', aura: '#a855f7', stock: '#2e1065', stroke: '#7e22ce', body: '#1e1b4b', bodyStroke: '#a855f7', barrel: '#9333ea', under: '#3b0764', pump: '#c084fc', tip: '#e879f9', accent: '#d8b4fe', glow: 'drop-shadow(0 0 10px rgba(168,85,247,0.65))' },
+      { id: 'sakura', name: 'Hoa Anh Đào', price: 360, rarity: 'rare', aura: '#f472b6', stock: '#831843', stroke: '#f472b6', body: '#4a044e', bodyStroke: '#fbcfe8', barrel: '#f9a8d4', under: '#9d174d', pump: '#fdf2f8', tip: '#fb7185', accent: '#fce7f3', glow: 'drop-shadow(0 0 11px rgba(244,114,182,0.72))' },
+      { id: 'glacier', name: 'Băng Giá', price: 400, rarity: 'rare', aura: '#38bdf8', stock: '#0c4a6e', stroke: '#38bdf8', body: '#164e63', bodyStroke: '#7dd3fc', barrel: '#bae6fd', under: '#0284c7', pump: '#38bdf8', tip: '#e0f2fe', accent: '#e0f2fe', glow: 'drop-shadow(0 0 10px rgba(56,189,248,0.65))' },
+      { id: 'toxic', name: 'Độc Lục Bảo', price: 450, rarity: 'rare', aura: '#22c55e', stock: '#052e16', stroke: '#22c55e', body: '#14532d', bodyStroke: '#4ade80', barrel: '#16a34a', under: '#064e3b', pump: '#86efac', tip: '#bef264', accent: '#86efac', glow: 'drop-shadow(0 0 11px rgba(74,222,128,0.7))' },
+      { id: 'cyber_pink', name: 'Cyber Hồng', price: 500, rarity: 'epic', aura: '#ec4899', stock: '#3b0764', stroke: '#ec4899', body: '#1e1b4b', bodyStroke: '#f472b6', barrel: '#db2777', under: '#06b6d4', pump: '#67e8f9', tip: '#fdf2f8', accent: '#22d3ee', glow: 'drop-shadow(0 0 12px rgba(236,72,153,0.78))' },
+      { id: 'void', name: 'Hư Không', price: 550, rarity: 'epic', aura: '#9333ea', stock: '#0b0614', stroke: '#9333ea', body: '#0f071f', bodyStroke: '#c084fc', barrel: '#1e1036', under: '#090312', pump: '#a855f7', tip: '#f0abfc', accent: '#c084fc', glow: 'drop-shadow(0 0 12px rgba(192,132,252,0.82))' },
+      { id: 'halloween_bat', name: 'Hallow Dơi Đêm', price: 620, rarity: 'epic', aura: '#f97316', stock: '#1c0f06', stroke: '#f97316', body: '#2c113d', bodyStroke: '#fb923c', barrel: '#4c1d95', under: '#090512', pump: '#f97316', tip: '#fde047', accent: '#fdba74', glow: 'drop-shadow(0 0 13px rgba(249,115,22,0.85))' },
+      { id: 'pearl', name: 'Ngọc Trai Đêm', price: 650, rarity: 'epic', aura: '#e2e8f0', stock: '#1e293b', stroke: '#e2e8f0', body: '#334155', bodyStroke: '#f8fafc', barrel: '#cbd5e1', under: '#475569', pump: '#f1f5f9', tip: '#38bdf8', accent: '#f8fafc', glow: 'drop-shadow(0 0 12px rgba(226,232,240,0.68))' },
+      { id: 'gold', name: 'Vàng Hoàng Kim', price: 700, rarity: 'legend', aura: '#fbbf24', stock: '#451a03', stroke: '#d97706', body: '#92400e', bodyStroke: '#fbbf24', barrel: '#f59e0b', under: '#78350f', pump: '#fde047', tip: '#fef08a', accent: '#fde047', glow: 'drop-shadow(0 0 13px rgba(251,191,36,0.8))' },
+      { id: 'phoenix_gun', name: 'Xích Phượng', price: 880, rarity: 'legend', aura: '#fb923c', stock: '#431407', stroke: '#f97316', body: '#7c2d12', bodyStroke: '#fbbf24', barrel: '#ea580c', under: '#290c04', pump: '#fde047', tip: '#fef08a', accent: '#fb923c', glow: 'drop-shadow(0 0 14px rgba(249,115,22,0.88))' },
+      { id: 'bloodmoon', name: 'Huyết Nguyệt', price: 1000, rarity: 'legend', aura: '#ef4444', stock: '#1f090d', stroke: '#991b1b', body: '#450a0a', bodyStroke: '#ef4444', barrel: '#b91c1c', under: '#2b0608', pump: '#f87171', tip: '#fca5a5', accent: '#f87171', glow: 'drop-shadow(0 0 13px rgba(239,68,68,0.82))' }
     ];
 
     const CHAR_SKINS = [
       { id: 'char_default', name: 'Cơ Bản', price: 0, rarity: 'common', bg: '#1b132b', ring: '#7e22ce', coat: '#25163d', trim: '#c084fc', skin: '#dfd4f0', hair: '#171026', eye: '#9333ea', style: 'normal',
         hpBonus: 0, goldBonus: 0, skillType: 'passive_glass', skillName: 'Tầm Mắt', skillDesc: 'Đầu vòng tặng 1 Kính lúp' },
       { id: 'char_hacker', name: 'Hacker Tím', price: 300, rarity: 'rare', bg: '#0c0a1f', ring: '#a855f7', coat: '#1e1b4b', trim: '#22d3ee', skin: '#c4b5fd', hair: '#090714', eye: '#22d3ee', style: 'visor',
-        hpBonus: 0, goldBonus: 0, skillType: 'scan', skillName: 'Quét Mã', skillDesc: 'Chủ động: Soi đạn hiện tại (1 lần/vòng)' },
+        hpBonus: 0, goldBonus: 0, skillType: 'scan', skillName: 'Quét Mã', skillDesc: 'Chủ động: Soi đạn hiện tại' },
       { id: 'char_demon', name: 'Ác Quỷ Đỏ', price: 500, rarity: 'epic', bg: '#22090e', ring: '#ef4444', coat: '#3b0712', trim: '#f97316', skin: '#3b2630', hair: '#1a0509', eye: '#ef4444', style: 'horns',
         hpBonus: 1, goldBonus: 0.2, skillType: 'passive_gold', skillName: 'Huyết Khí', skillDesc: '+1 HP • +20% vàng thắng vòng' },
       { id: 'char_frost', name: 'Băng Thần', price: 550, rarity: 'epic', bg: '#082032', ring: '#38bdf8', coat: '#0c4a6e', trim: '#bae6fd', skin: '#e0f2fe', hair: '#7dd3fc', eye: '#38bdf8', style: 'crown',
-        hpBonus: 0, goldBonus: 0, skillType: 'freeze', skillName: 'Hàn Băng', skillDesc: 'Chủ động: Chỉ định khóa lượt 1 người' },
+        hpBonus: 0, goldBonus: 0, skillType: 'freeze', skillName: 'Hàn Băng', skillDesc: 'Chủ động: Chỉ định khóa lượt' },
+      { id: 'char_pumpkin', name: 'Bí Ngô Ma', price: 640, rarity: 'epic', bg: '#1e0e04', ring: '#f97316', coat: '#2e1065', trim: '#fb923c', skin: '#ea580c', hair: '#14532d', eye: '#fde047', style: 'pumpkin',
+        hpBonus: 0, goldBonus: 0, skillType: 'scare', skillName: 'Hù Ma', skillDesc: 'Halloween • Làm rơi 1 đồ đối thủ' },
       { id: 'char_gold', name: 'Hoàng Kim', price: 850, rarity: 'legend', bg: '#2a1805', ring: '#fbbf24', coat: '#451a03', trim: '#fde047', skin: '#fef3c7', hair: '#92400e', eye: '#fbbf24', style: 'crown',
         hpBonus: 1, goldBonus: 0, skillType: 'heal', skillName: 'Linh Đan', skillDesc: '+1 HP • Chủ động: Hồi 1 HP' },
       { id: 'char_ghost', name: 'Bóng Ma Hư Không', price: 950, rarity: 'legend', bg: '#0b0414', ring: '#e879f9', coat: '#05020a', trim: '#e879f9', skin: '#1e1530', hair: '#090312', eye: '#f0abfc', style: 'dealer',
         hpBonus: 1, goldBonus: 0, skillType: 'eject', skillName: 'Hoán Đạn', skillDesc: '+1 HP • Chủ động: Tống 1 viên đạn' },
       { id: 'char_phoenix', name: 'Phượng Hoàng', price: 1200, rarity: 'legend', bg: '#2c0d04', ring: '#f97316', coat: '#7c2d12', trim: '#fde047', skin: '#ffedd5', hair: '#ea580c', eye: '#fbbf24', style: 'phoenix',
-        hpBonus: 0, goldBonus: 0, skillType: 'passive_revive', skillName: 'Niết Bàn', skillDesc: 'Nội tại: Hồi sinh 1 lần với 1 HP' }
+        hpBonus: 0, goldBonus: 0, skillType: 'passive_revive', skillName: 'Niết Bàn', skillDesc: 'Nội tại: Hồi sinh 1 lần với 1 HP' },
+      { id: 'char_vampire', name: 'Vampire', price: 1350, rarity: 'legend', bg: '#1a040c', ring: '#dc2626', coat: '#1e0814', trim: '#ef4444', skin: '#f3e8f0', hair: '#09040b', eye: '#ef4444', style: 'vampire',
+        hpBonus: 0, goldBonus: 0, skillType: 'passive_lifesteal', skillName: 'Hút Huyết', skillDesc: 'Halloween • Bắn trúng 25% hồi 1 HP' }
     ];
 
     const BLANK_FX = [
       { id: 'blank_default', name: 'Khói Mù', rarity: 'common', color: '#93c5fd', price: 0, desc: 'Làn khói xanh nhạt' },
       { id: 'blank_confetti', name: 'Pháo Tiệc', rarity: 'rare', color: '#f472b6', price: 280, desc: 'Bắn giấy màu confetti' },
       { id: 'blank_sakura', name: 'Hoa Anh Đào', rarity: 'rare', color: '#f9a8d4', price: 320, desc: 'Cánh hoa đào bay lượn' },
+      { id: 'blank_pumpkin', name: 'Ma Trơi Bí Ngô', rarity: 'epic', color: '#f97316', price: 390, desc: 'Halloween • Lửa ma cam tím' },
       { id: 'blank_spark', name: 'Tia Chớp Xịt', rarity: 'epic', color: '#a855f7', price: 420, desc: 'Tia sét tím nhỏ phụt nòng' }
     ];
 
@@ -651,6 +794,7 @@
       { id: 'hit_ice', name: 'Mảnh Băng', rarity: 'rare', color: '#38bdf8', price: 350, desc: 'Tinh thể vỡ + sương' },
       { id: 'hit_swordqi', name: 'Kiếm Khí Thanh Phong', rarity: 'epic', color: '#10b981', price: 480, desc: 'Tu tiên • Kiếm khí xanh ngọc' },
       { id: 'hit_fire', name: 'Mưa Lửa', rarity: 'epic', color: '#f97316', price: 500, desc: 'Lửa cuộn + tàn rơi' },
+      { id: 'hit_bats', name: 'Bầy Dơi Đêm', rarity: 'epic', color: '#dc2626', price: 540, desc: 'Halloween • Dơi & máu đêm' },
       { id: 'hit_talisman', name: 'Hỏa Linh Phù', rarity: 'epic', color: '#f59e0b', price: 560, desc: 'Tu tiên • Linh trận lửa' },
       { id: 'hit_slash', name: 'Chém Bóng Tối', rarity: 'epic', color: '#ec4899', price: 600, desc: 'Vết chém chữ X' },
       { id: 'hit_dragon', name: 'Hắc Long Trảo', rarity: 'legend', color: '#c084fc', price: 780, desc: 'Ba vết trảo + sét tím' }
@@ -663,6 +807,7 @@
       { id: 'fin_thunder', name: 'Cửu Thiên Lôi Kiếp', rarity: 'legend', color: '#38bdf8', price: 880 },
       { id: 'fin_gold', name: 'Kim Đan Bạo Liệt', rarity: 'legend', color: '#fbbf24', price: 920 },
       { id: 'fin_phoenix', name: 'Phượng Hoàng Phần Thiên', rarity: 'legend', color: '#f97316', price: 1050 },
+      { id: 'fin_bloodmoon', name: 'Huyết Nguyệt Ma Cà Rồng', rarity: 'legend', color: '#dc2626', price: 1150 },
       { id: 'fin_eclipse', name: 'Nguyệt Thực Tím', rarity: 'legend', color: '#e879f9', price: 1100 }
     ];
 
@@ -675,9 +820,7 @@
     ];
 
     function buildShotgunSVG(s, sawed = false) {
-      const barrelW = sawed ? 34 : 68;
-      const underW = sawed ? 30 : 54;
-      const tipX = sawed ? 132 : 166;
+      const barrelW = sawed ? 34 : 68, underW = sawed ? 30 : 54, tipX = sawed ? 132 : 166;
       return `
         <path d="M8 29 L13 28 L17 48 L11 49 Z" fill="#181224" stroke="#0f0b18" stroke-width="1"/>
         <path d="M13 28 L49 23 L52 33 L17 48 Z" fill="${s.stock}" stroke="${s.stroke}" stroke-width="1.4" stroke-linejoin="round"/>
@@ -689,17 +832,8 @@
         <rect x="65" y="21" width="18" height="6" rx="1.2" fill="#0d0914" stroke="${s.accent}" stroke-width="0.8"/>
         <line x1="69" y1="24" x2="79" y2="24" stroke="${s.accent}" stroke-width="1.2" opacity="0.65"/>
         <rect x="98" y="18.5" width="${barrelW}" height="6.8" rx="1.2" fill="${s.barrel}" stroke="${s.bodyStroke}" stroke-width="0.9"/>
-        <g stroke="#0d0914" stroke-width="1.2" opacity="0.55">
-          <line x1="106" y1="19.5" x2="106" y2="24.2"/><line x1="112" y1="19.5" x2="112" y2="24.2"/>
-          <line x1="118" y1="19.5" x2="118" y2="24.2"/><line x1="124" y1="19.5" x2="124" y2="24.2"/>
-          ${sawed ? '' : '<line x1="130" y1="19.5" x2="130" y2="24.2"/><line x1="136" y1="19.5" x2="136" y2="24.2"/><line x1="142" y1="19.5" x2="142" y2="24.2"/><line x1="148" y1="19.5" x2="148" y2="24.2"/>'}
-        </g>
         <rect x="98" y="26.5" width="${underW}" height="4.8" rx="1.2" fill="${s.under}"/>
         <rect x="101" y="25.2" width="27" height="8.5" rx="2.4" fill="${s.pump}" stroke="${s.stroke}" stroke-width="1.1"/>
-        <g stroke="#0d0914" stroke-width="1" opacity="0.45">
-          <line x1="106" y1="26" x2="106" y2="33"/><line x1="111" y1="26" x2="111" y2="33"/>
-          <line x1="116" y1="26" x2="116" y2="33"/><line x1="121" y1="26" x2="121" y2="33"/>
-        </g>
         ${sawed ? '' : `<rect x="148" y="18.5" width="4" height="13.5" rx="1" fill="${s.bodyStroke}"/>`}
         <circle cx="${tipX}" cy="17.6" r="2.2" fill="${s.tip}"/>
         ${sawed ? `<rect x="130" y="17.5" width="4" height="14" rx="1" fill="#fb923c"><animate attributeName="opacity" values="1;0.4;1" dur="0.4s" repeatCount="indefinite"/></rect>` : ''}
@@ -712,25 +846,35 @@
         ? `<path d="M30 30 L22 14 L38 24 Z" fill="${c.eye}"/><path d="M70 30 L78 14 L62 24 Z" fill="${c.eye}"/>` : '';
       const wings = c.style === 'phoenix'
         ? `<path d="M12 68 Q4 40 24 28 Q20 48 30 62 Z" fill="#f97316" opacity="0.9"/><path d="M88 68 Q96 40 76 28 Q80 48 70 62 Z" fill="#f97316" opacity="0.9"/><path d="M36 22 L43 10 L50 20 L57 10 L64 22 Z" fill="#fde047"/>` : '';
+      const vampCollar = c.style === 'vampire'
+        ? `<path d="M22 72 L14 48 L36 62 Z" fill="#450a0a" stroke="#ef4444" stroke-width="1.2"/><path d="M78 72 L86 48 L64 62 Z" fill="#450a0a" stroke="#ef4444" stroke-width="1.2"/>` : '';
       const crown = c.style === 'crown'
         ? `<path d="M32 25 L36 13 L45 21 L50 10 L55 21 L64 13 L68 25 Z" fill="${c.trim}" stroke="${c.bg}" stroke-width="1"/>` : '';
+      const stem = c.style === 'pumpkin'
+        ? `<rect x="46" y="18" width="8" height="10" rx="2" fill="#16a34a"/>` : '';
       const eyes = c.style === 'visor'
         ? `<rect x="33" y="39" width="34" height="8" rx="3" fill="#090714" stroke="${c.eye}" stroke-width="1.8"/><line x1="36" y1="43" x2="64" y2="43" stroke="${c.eye}" stroke-width="2"/>`
-        : c.style === 'dealer'
-          ? `<ellipse cx="41" cy="42" rx="6" ry="4" fill="${c.eye}"/><ellipse cx="59" cy="42" rx="6" ry="4" fill="${c.eye}"/><circle cx="41" cy="42" r="2" fill="#fff"/><circle cx="59" cy="42" r="2" fill="#fff"/>`
-          : `<rect x="37" y="41" width="8" height="4" rx="1.5" fill="${c.eye}"/><rect x="55" y="41" width="8" height="4" rx="1.5" fill="${c.eye}"/>`;
-      const mouth = c.style === 'dealer' || c.style === 'horns'
-        ? `<path d="M35 58 Q50 67 65 56" stroke="${c.trim}" stroke-width="2.2" stroke-linecap="round"/><line x1="42" y1="59" x2="42" y2="63" stroke="${c.trim}" stroke-width="1.4"/><line x1="50" y1="60" x2="50" y2="65" stroke="${c.trim}" stroke-width="1.4"/><line x1="58" y1="58" x2="58" y2="62" stroke="${c.trim}" stroke-width="1.4"/>`
-        : `<line x1="44" y1="54" x2="56" y2="54" stroke="${c.trim}" stroke-width="2" stroke-linecap="round" opacity="0.8"/>`;
+        : c.style === 'pumpkin'
+          ? `<polygon points="36,44 42,35 47,44" fill="${c.eye}"/><polygon points="53,44 58,35 64,44" fill="${c.eye}"/>`
+          : c.style === 'dealer'
+            ? `<ellipse cx="41" cy="42" rx="6" ry="4" fill="${c.eye}"/><ellipse cx="59" cy="42" rx="6" ry="4" fill="${c.eye}"/><circle cx="41" cy="42" r="2" fill="#fff"/><circle cx="59" cy="42" r="2" fill="#fff"/>`
+            : `<rect x="37" y="41" width="8" height="4" rx="1.5" fill="${c.eye}"/><rect x="55" y="41" width="8" height="4" rx="1.5" fill="${c.eye}"/>`;
+      const mouth = c.style === 'vampire'
+        ? `<path d="M39 54 Q50 59 61 54" stroke="#7f1d1d" stroke-width="2" fill="none"/><polygon points="43,55 45,62 47,56" fill="#fff"/><polygon points="53,56 55,62 57,55" fill="#fff"/>`
+        : c.style === 'pumpkin'
+          ? `<path d="M36 53 L41 58 L45 53 L50 58 L55 53 L59 58 L64 53" stroke="${c.eye}" stroke-width="2.4" fill="none" stroke-linejoin="round"/>`
+          : (c.style === 'dealer' || c.style === 'horns')
+            ? `<path d="M35 58 Q50 67 65 56" stroke="${c.trim}" stroke-width="2.2" stroke-linecap="round"/>`
+            : `<line x1="44" y1="54" x2="56" y2="54" stroke="${c.trim}" stroke-width="2" stroke-linecap="round" opacity="0.8"/>`;
       return `
         <svg class="avatar ${extraClass}" viewBox="0 0 100 100" fill="none">
           <circle cx="50" cy="50" r="46" fill="${c.bg}" stroke="${c.ring}" stroke-width="2.2"/>
-          ${wings}
+          ${wings}${vampCollar}
           <path d="M18 92 C23 66, 77 66, 82 92 Z" fill="${c.coat}"/>
           <path d="M35 68 L50 86 L65 68" stroke="${c.trim}" stroke-width="2" fill="none"/>
-          ${horns}
+          ${horns}${stem}
           <circle cx="50" cy="44" r="19" fill="${c.skin}"/>
-          <path d="M29 43 C29 20, 71 20, 71 43 C66 34, 58 33, 50 37 C42 33, 34 34, 29 43 Z" fill="${c.hair}"/>
+          ${c.style === 'pumpkin' ? '' : `<path d="M29 43 C29 20, 71 20, 71 43 C66 34, 58 33, 50 37 C42 33, 34 34, 29 43 Z" fill="${c.hair}"/>`}
           ${crown}${eyes}${mouth}
         </svg>`;
     }
@@ -751,28 +895,17 @@
 
     const savedCashRaw = localStorage.getItem('bm_cash');
     let state = {
-      round: 1,
-      baseMaxHp: 3,
-      players: [], // { id, name, hp, maxHp, items, cuffed, charSkin, gunSkin, blankFx, isBot, alive, skillUsed, revived }
-      turnIdx: 0,
-      shells: [],
+      round: 1, baseMaxHp: 3, players: [], turnIdx: 0, shells: [],
       guestShellMeta: { count: 0, live: 0, blank: 0 },
-      busy: false,
-      sawed: false,
-      knownShell: null,
-      playerKnowsCurrent: null,
+      busy: false, sawed: false, knownShell: null, playerKnowsCurrent: null,
       muted: false,
       cash: savedCashRaw === null ? 300 : Number(savedCashRaw),
       streak: Number(localStorage.getItem('bm_streak') || 0),
       wins: Number(localStorage.getItem('bm_wins') || 0)
     };
 
-    let currentShopTab = 'skin';
-    let rollingCase = false;
-    let previewing = false;
-    let gameTimers = [];
-
-    const PEER_PREFIX = 'bm5-heof-';
+    let currentShopTab = 'skin', rollingCase = false, previewing = false, gameTimers = [];
+    const PEER_PREFIX = 'bm6-heof-';
     let peer = null, isOnline = false, isHost = false, mySeatId = 0, hostConn = null;
     let guestConns = {}, lobbyPlayers = [], currentRoomCode = '', matchStarted = false;
 
@@ -787,12 +920,7 @@
       gameTimers.push(id); return id;
     }
     function clearGameTimers() { gameTimers.forEach(clearTimeout); gameTimers = []; }
-
-    function saveStats() {
-      localStorage.setItem('bm_cash', state.cash);
-      localStorage.setItem('bm_streak', state.streak);
-      localStorage.setItem('bm_wins', state.wins);
-    }
+    function saveStats() { localStorage.setItem('bm_cash', state.cash); localStorage.setItem('bm_streak', state.streak); localStorage.setItem('bm_wins', state.wins); }
     function saveInventory() {
       localStorage.setItem('bm_owned_skins', JSON.stringify(ownedSkins));
       localStorage.setItem('bm_equipped_skin', equippedSkin);
@@ -804,6 +932,55 @@
       localStorage.setItem('bm_equipped_hit', equippedHit);
       localStorage.setItem('bm_owned_finishers', JSON.stringify(ownedFinishers));
       localStorage.setItem('bm_equipped_finisher', equippedFinisher);
+    }
+
+    // ---------- CHAT & EMOTES ----------
+    function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function appendChat(name, text, isSys = false) {
+      const box = $('chatBox');
+      const div = document.createElement('div');
+      div.className = 'chat-line' + (isSys ? ' sys' : '');
+      div.innerHTML = isSys ? esc(text) : `<b>${esc(name)}:</b> ${esc(text)}`;
+      box.appendChild(div);
+      while (box.children.length > 40) box.removeChild(box.firstChild);
+      box.scrollTop = box.scrollHeight;
+    }
+    function showEmoteBubble(seatId, emoji, text) {
+      const card = seatEl(seatId);
+      if (!card) return;
+      const old = card.querySelector('.emote-bubble');
+      if (old) old.remove();
+      const b = document.createElement('div');
+      b.className = 'emote-bubble';
+      b.textContent = `${emoji} ${text}`;
+      card.appendChild(b);
+      beep(620 + Math.random() * 140, 0.08, 'triangle', 0.09, 880);
+      setTimeout(() => b.remove(), 2150);
+    }
+    function sendChat() {
+      const inp = $('chatInput'), txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      const name = state.players[mySeatId]?.name || myNick();
+      if (isOnline && isHost) {
+        appendChat(name, txt);
+        broadcast({ type: 'chat', name, text: txt });
+      } else if (isOnline && !isHost && hostConn && hostConn.open) {
+        hostConn.send({ type: 'chat', name, text: txt });
+      } else {
+        appendChat(name, txt);
+      }
+    }
+    function sendEmote(emoji, text) {
+      const name = state.players[mySeatId]?.name || myNick();
+      if (isOnline && isHost) {
+        showEmoteBubble(mySeatId, emoji, text);
+        broadcast({ type: 'emote', seatId: mySeatId, emoji, text, name });
+      } else if (isOnline && !isHost && hostConn && hostConn.open) {
+        hostConn.send({ type: 'emote', seatId: mySeatId, emoji, text, name });
+      } else {
+        showEmoteBubble(mySeatId, emoji, text);
+      }
     }
 
     // ---------- AUDIO ENGINE ----------
@@ -860,20 +1037,20 @@
       else if (id === 'steal') { beep(520, 0.09, 'sawtooth', 0.11, 880); setTimeout(() => beep(880, 0.11, 'triangle', 0.1, 1180), 80); }
     }
     function playFinisherSound(id) {
-      if (id === 'fin_swords') {
+      if (id === 'fin_bloodmoon') {
+        playNoiseBurst(0.95, 2200, 110, 0.42, 'lowpass');
+        [220, 261, 329, 207].forEach((f, i) => setTimeout(() => beep(f, 0.42, 'sawtooth', 0.12, f * 0.8), i * 85));
+      } else if (id === 'fin_swords') {
         for (let i = 0; i < 6; i++) setTimeout(() => beep(1100 + i * 160, 0.14, 'sawtooth', 0.09, 420), i * 55);
       } else if (id === 'fin_phoenix') {
         playNoiseBurst(0.85, 2800, 180, 0.4, 'lowpass');
         [330, 440, 587, 784].forEach((f, i) => setTimeout(() => beep(f, 0.45, 'sawtooth', 0.12, f * 1.4), i * 70));
       } else if (id === 'fin_thunder') {
         playNoiseBurst(0.95, 3600, 120, 0.44, 'lowpass'); beep(980, 0.11, 'sawtooth', 0.2, 220);
-        setTimeout(() => playNoiseBurst(0.7, 2200, 90, 0.36, 'lowpass'), 140);
       } else if (id === 'fin_gold') {
         [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.42, 'triangle', 0.15), i * 65));
       } else if (id === 'fin_void') {
         beep(180, 0.75, 'sawtooth', 0.26, 26); beep(90, 0.9, 'sine', 0.32, 18);
-      } else if (id === 'fin_eclipse') {
-        beep(1180, 0.14, 'sawtooth', 0.18, 160); setTimeout(() => beep(220, 0.8, 'sawtooth', 0.22, 42), 90);
       } else beep(120, 0.38, 'sawtooth', 0.25, 32);
     }
 
@@ -890,8 +1067,8 @@
       canvas.width = Math.floor(cw * dpr); canvas.height = Math.floor(ch * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (ambientMotes.length === 0) {
-        for (let i = 0; i < 32; i++) {
-          ambientMotes.push({ x: Math.random() * cw, y: Math.random() * ch, r: 0.9 + Math.random() * 1.9, vy: -9 - Math.random() * 15, phase: Math.random() * Math.PI * 2, alpha: 0.14 + Math.random() * 0.28, hue: Math.random() < 0.65 ? '192,132,252' : '52,211,153' });
+        for (let i = 0; i < 30; i++) {
+          ambientMotes.push({ x: Math.random() * cw, y: Math.random() * ch, r: 0.9 + Math.random() * 1.9, vy: -9 - Math.random() * 14, phase: Math.random() * Math.PI * 2, alpha: 0.14 + Math.random() * 0.26, hue: Math.random() < 0.6 ? '192,132,252' : '249,115,22' });
         }
       }
     }
@@ -904,21 +1081,18 @@
       const s = $('stage').getBoundingClientRect(), r = el.getBoundingClientRect();
       return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2 };
     }
-
     function aimGunAt(seatId) {
       const g = getCenter($('gunWrap')), t = getCenter(seatEl(seatId));
-      const ang = Math.atan2(t.y - g.y, t.x - g.x);
-      const deg = (ang * 180) / Math.PI;
+      const ang = Math.atan2(t.y - g.y, t.x - g.x), deg = (ang * 180) / Math.PI;
       const flipY = Math.abs(deg) > 90 ? -1 : 1;
       const gw = $('gunWrap');
       gw.classList.remove('spinning', 'idle');
       gw.style.transform = `rotate(${deg}deg) scaleY(${flipY})`;
       return { gx: g.x, gy: g.y, tx: t.x, ty: t.y, ang };
     }
-
-    function spawnFloatText(seatId, text, color = '#fff', size = 22) {
+    function spawnFloatText(seatId, text, color = '#fff', size = 21) {
       const p = getCenter(seatEl(seatId));
-      floatTexts.push({ x: p.x + (Math.random() - 0.5) * 18, y: p.y - 22, vy: -56, text, color, size, life: 0, maxLife: 1.05 });
+      floatTexts.push({ x: p.x + (Math.random() - 0.5) * 18, y: p.y - 20, vy: -56, text, color, size, life: 0, maxLife: 1.05 });
     }
     function spawnCasing(live) {
       const g = getCenter($('gunWrap')), dir = Math.random() < 0.5 ? -1 : 1;
@@ -966,6 +1140,13 @@
       const app = $('app'); app.classList.remove('shake-light', 'shake-heavy'); void app.offsetWidth;
       app.classList.add(heavy ? 'shake-heavy' : 'shake-light');
     }
+    function showKillBanner(topText, mainText) {
+      const b = $('killBanner');
+      $('kbTop').textContent = topText; $('kbMain').textContent = mainText;
+      b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+      $('stage').classList.add('fin-zoom');
+      setTimeout(() => { b.classList.remove('show'); $('stage').classList.remove('fin-zoom'); }, 1380);
+    }
     function playLaserLock(seatId) {
       const p = aimGunAt(seatId);
       const mx = p.gx + Math.cos(p.ang) * (state.sawed ? 48 : 74), my = p.gy + Math.sin(p.ang) * (state.sawed ? 48 : 74);
@@ -976,35 +1157,25 @@
       const mx = p.gx + Math.cos(p.ang) * (sawed ? 48 : 74), my = p.gy + Math.sin(p.ang) * (sawed ? 48 : 74);
       if (live) {
         rings.push({ x: mx, y: my, r: 6, maxR: sawed ? 70 : 48, color: '#fbbf24', life: 0, maxLife: 0.28, width: 4 });
-        rings.push({ x: mx, y: my, r: 4, maxR: sawed ? 44 : 30, color: '#fff', life: 0, maxLife: 0.18, width: 2 });
         spawnParticleBurst(mx, my, sawed ? 26 : 16, { baseAngle: p.ang, spread: 0.8, minSpeed: 130, maxSpeed: 410, colors: ['#fff', '#fde047', '#fb923c', '#ef4444'], shape: 'spark', gravity: 170, minLife: 0.18, maxLife: 0.4 });
-        spawnParticleBurst(mx, my, 12, { baseAngle: p.ang, spread: 1.0, minSpeed: 28, maxSpeed: 100, colors: ['#94a3b8', '#64748b', '#475569'], shape: 'smoke', gravity: -42, drag: 0.94, minSize: 7, maxSize: 18, minLife: 0.45, maxLife: 0.95 });
+        spawnParticleBurst(mx, my, 12, { baseAngle: p.ang, spread: 1.0, minSpeed: 28, maxSpeed: 100, colors: ['#94a3b8', '#64748b'], shape: 'smoke', gravity: -42, drag: 0.94, minSize: 7, maxSize: 18, minLife: 0.45, maxLife: 0.95 });
         tracers.push({ x1: mx, y1: my, x2: p.tx, y2: p.ty, color: sawed ? '#fb923c' : '#fbbf24', coreColor: '#fff', life: 0, maxLife: 0.22, width: sawed ? 7 : 5 });
-      } else {
-        triggerBlankFX(mx, my, p.ang, blankFxId);
-      }
+      } else triggerBlankFX(mx, my, p.ang, blankFxId);
     }
 
     function triggerBlankFX(mx, my, ang, fxId = equippedBlank) {
       if (fxId === 'blank_confetti') {
         beep(520, 0.08, 'triangle', 0.12, 920);
-        setTimeout(() => beep(780, 0.09, 'sine', 0.1, 1180), 40);
-        spawnParticleBurst(mx, my, 36, {
-          baseAngle: ang, spread: 1.05, minSpeed: 90, maxSpeed: 310,
-          colors: ['#f472b6', '#fde047', '#38bdf8', '#34d399', '#a855f7', '#fb923c'],
-          shape: 'confetti', gravity: 190, drag: 0.95, minSize: 4, maxSize: 8, minLife: 0.65, maxLife: 1.25
-        });
+        spawnParticleBurst(mx, my, 36, { baseAngle: ang, spread: 1.05, minSpeed: 90, maxSpeed: 310, colors: ['#f472b6', '#fde047', '#38bdf8', '#34d399', '#a855f7', '#fb923c'], shape: 'confetti', gravity: 190, drag: 0.95, minSize: 4, maxSize: 8, minLife: 0.65, maxLife: 1.25 });
+      } else if (fxId === 'blank_pumpkin') {
+        beep(420, 0.14, 'sawtooth', 0.09, 260);
+        spawnParticleBurst(mx, my, 24, { baseAngle: ang, spread: 1.1, minSpeed: 65, maxSpeed: 230, colors: ['#f97316', '#fde047', '#a855f7', '#1e1b4b'], shape: 'ember', gravity: -60, minSize: 4, maxSize: 9, minLife: 0.55, maxLife: 1.1 });
       } else if (fxId === 'blank_sakura') {
         beep(660, 0.18, 'sine', 0.09, 880);
-        spawnParticleBurst(mx, my, 24, {
-          baseAngle: ang, spread: 1.15, minSpeed: 65, maxSpeed: 210,
-          colors: ['#fce7f3', '#fbcfe8', '#f9a8d4', '#f472b6'],
-          shape: 'petal', gravity: 58, drag: 0.96, minSize: 5, maxSize: 9, minLife: 0.75, maxLife: 1.35
-        });
+        spawnParticleBurst(mx, my, 24, { baseAngle: ang, spread: 1.15, minSpeed: 65, maxSpeed: 210, colors: ['#fce7f3', '#fbcfe8', '#f9a8d4', '#f472b6'], shape: 'petal', gravity: 58, drag: 0.96, minSize: 5, maxSize: 9, minLife: 0.75, maxLife: 1.35 });
       } else if (fxId === 'blank_spark') {
         beep(840, 0.1, 'sawtooth', 0.09, 280);
         addLightning(mx, my, mx + Math.cos(ang) * 90, my + Math.sin(ang) * 90, '#a855f7', '#f5d0fe', 2.5, 2, 0.25);
-        spawnParticleBurst(mx, my, 16, { baseAngle: ang, spread: 0.9, minSpeed: 90, maxSpeed: 240, colors: ['#e879f9', '#a855f7', '#fff'], shape: 'spark', gravity: 120, minLife: 0.2, maxLife: 0.45 });
       } else {
         spawnParticleBurst(mx, my, 8, { baseAngle: ang, spread: 0.85, minSpeed: 20, maxSpeed: 72, colors: ['#93c5fd', '#94a3b8'], shape: 'smoke', gravity: -32, minSize: 5, maxSize: 12, minLife: 0.3, maxLife: 0.6 });
       }
@@ -1017,113 +1188,86 @@
       rings.push({ x: t.x, y: t.y, r: 8, maxR: 135, color: '#f97316', life: 0, maxLife: 0.55, width: 5 });
       spawnParticleBurst(t.x, t.y, 40, { colors: ['#fef08a', '#fbbf24', '#f97316', '#ef4444'], shape: 'ember', minSpeed: 85, maxSpeed: 290, gravity: -110, minLife: 0.55, maxLife: 1.15 });
       spawnFloatText(seatId, 'NIẾT BÀN +1', '#fde047', 22);
-      [440, 554, 659, 880].forEach((f, i) => setTimeout(() => beep(f, 0.28, 'triangle', 0.12), i * 60));
     }
 
     function triggerHitFX(seatId, fxId = equippedHit) {
       const card = seatEl(seatId), t = getCenter(card), g = getCenter($('gunWrap'));
       if (card) { card.classList.remove('hit'); void card.offsetWidth; card.classList.add('hit'); }
-      if (fxId === 'hit_dragon') {
+      if (fxId === 'hit_bats') {
+        applyScreenFlash('#991b1b', 0.42, 160); pulseVignette('crimson', 560);
+        spawnParticleBurst(t.x, t.y, 18, { colors: ['#09040b', '#1e0814', '#dc2626'], shape: 'bat', minSpeed: 90, maxSpeed: 260, gravity: -55, minSize: 7, maxSize: 12, minLife: 0.6, maxLife: 1.15 });
+        spawnParticleBurst(t.x, t.y, 20, { colors: ['#ef4444', '#991b1b', '#fca5a5'], shape: 'spark', minSpeed: 80, maxSpeed: 290, gravity: 180 });
+      } else if (fxId === 'hit_dragon') {
         applyScreenFlash('#a855f7', 0.42, 150); pulseVignette('purple', 540);
         [-22, 0, 22].forEach(off => specials.push({ type: 'slash', x: t.x + off, y: t.y, angle: -0.78, len: 138, color: off === 0 ? '#e879f9' : '#7e22ce', life: 0, maxLife: 0.4 }));
         addLightning(t.x - 45, t.y - 60, t.x + 40, t.y + 55, '#c084fc', '#fff', 3.2, 2, 0.36);
-        spawnParticleBurst(t.x, t.y, 32, { colors: ['#f5d0fe', '#c084fc', '#7e22ce', '#1e1b4b'], shape: 'spark', minSpeed: 100, maxSpeed: 340, gravity: 110 });
       } else if (fxId === 'hit_swordqi') {
         applyScreenFlash('#34d399', 0.35, 140); pulseVignette('jade', 520);
         specials.push({ type: 'slash', x: t.x, y: t.y, angle: -0.45, len: 165, color: '#34d399', life: 0, maxLife: 0.4 });
-        specials.push({ type: 'slash', x: t.x, y: t.y, angle: 0.2, len: 130, color: '#a7f3d0', life: 0, maxLife: 0.34 });
         specials.push({ type: 'formation', x: t.x, y: t.y, r: 58, color: '#34d399', life: 0, maxLife: 0.65 });
-        spawnParticleBurst(t.x, t.y, 26, { colors: ['#d1fae5', '#34d399', '#10b981', '#06b6d4'], shape: 'petal', minSpeed: 80, maxSpeed: 280, gravity: 40 });
       } else if (fxId === 'hit_talisman') {
         applyScreenFlash('#f59e0b', 0.38, 150); pulseVignette('fire', 520);
         specials.push({ type: 'formation', x: t.x, y: t.y, r: 66, color: '#fbbf24', life: 0, maxLife: 0.72 });
-        spawnParticleBurst(t.x, t.y, 32, { colors: ['#fef08a', '#f59e0b', '#ef4444'], shape: 'ember', minSpeed: 75, maxSpeed: 290, gravity: -85 });
       } else if (fxId === 'hit_purple') {
         applyScreenFlash('#c084fc', 0.4, 140); pulseVignette('purple', 480);
         $('stage').classList.add('hit-glitch'); setTimeout(() => $('stage').classList.remove('hit-glitch'), 240);
         addLightning(g.x, g.y, t.x, t.y, '#a855f7', '#f5d0fe', 4, 3, 0.38);
-        addLightning(t.x - 26, t.y - 46, t.x + 22, t.y + 42, '#d8b4fe', '#fff', 2.4, 2, 0.34);
-        rings.push({ x: t.x, y: t.y, r: 8, maxR: 102, color: '#c084fc', life: 0, maxLife: 0.42, width: 4 });
-        spawnParticleBurst(t.x, t.y, 30, { colors: ['#e879f9', '#a855f7', '#fff'], shape: 'spark', minSpeed: 100, maxSpeed: 330, gravity: 110 });
       } else if (fxId === 'hit_ice') {
         applyScreenFlash('#7dd3fc', 0.38, 140); pulseVignette('frost', 560);
-        rings.push({ x: t.x, y: t.y, r: 8, maxR: 106, color: '#38bdf8', life: 0, maxLife: 0.44, width: 4 });
-        spawnParticleBurst(t.x, t.y, 28, { colors: ['#e0f2fe', '#7dd3fc', '#38bdf8', '#0284c7'], shape: 'shard', minSpeed: 95, maxSpeed: 310, minSize: 5, maxSize: 13, gravity: 310, minLife: 0.5, maxLife: 0.95 });
+        spawnParticleBurst(t.x, t.y, 28, { colors: ['#e0f2fe', '#7dd3fc', '#38bdf8'], shape: 'shard', minSpeed: 95, maxSpeed: 310, minSize: 5, maxSize: 13, gravity: 310 });
       } else if (fxId === 'hit_fire') {
         applyScreenFlash('#fb923c', 0.42, 160); pulseVignette('fire', 540);
-        rings.push({ x: t.x, y: t.y, r: 10, maxR: 114, color: '#f97316', life: 0, maxLife: 0.44, width: 5 });
-        spawnParticleBurst(t.x, t.y, 36, { colors: ['#fef08a', '#fbbf24', '#f97316', '#ef4444'], shape: 'ember', minSpeed: 75, maxSpeed: 310, gravity: -95, minLife: 0.5, maxLife: 1.05 });
+        spawnParticleBurst(t.x, t.y, 34, { colors: ['#fef08a', '#fbbf24', '#f97316', '#ef4444'], shape: 'ember', minSpeed: 75, maxSpeed: 310, gravity: -95 });
       } else if (fxId === 'hit_slash') {
         applyScreenFlash('#f472b6', 0.36, 130); pulseVignette('purple', 400);
         specials.push({ type: 'slash', x: t.x, y: t.y, angle: -0.65, len: 145, color: '#ec4899', life: 0, maxLife: 0.36 });
         specials.push({ type: 'slash', x: t.x, y: t.y, angle: 0.65, len: 145, color: '#a855f7', life: 0, maxLife: 0.38 });
-        rings.push({ x: t.x, y: t.y, r: 6, maxR: 88, color: '#f472b6', life: 0, maxLife: 0.32, width: 3 });
-        spawnParticleBurst(t.x, t.y, 26, { colors: ['#f9a8d4', '#ec4899', '#a855f7', '#fff'], shape: 'spark', minSpeed: 115, maxSpeed: 340, gravity: 95 });
       } else {
         applyScreenFlash('#ef4444', 0.34, 130);
         rings.push({ x: t.x, y: t.y, r: 6, maxR: 78, color: '#ef4444', life: 0, maxLife: 0.3, width: 3 });
-        spawnParticleBurst(t.x, t.y, 24, { colors: ['#fff', '#fca5a5', '#ef4444', '#b91c1c'], shape: 'spark', minSpeed: 85, maxSpeed: 280, gravity: 270 });
+        spawnParticleBurst(t.x, t.y, 22, { colors: ['#fff', '#fca5a5', '#ef4444'], shape: 'spark', minSpeed: 85, maxSpeed: 280, gravity: 270 });
       }
       shakeStage(true);
     }
 
-    function triggerFinisher(seatId, finId = equippedFinisher) {
+    function triggerFinisher(seatId, finId = equippedFinisher, isLastBullet = false) {
       const f = FINISHERS.find(x => x.id === finId) || FINISHERS[0];
       const t = getCenter(seatEl(seatId));
       playFinisherSound(f.id); shakeStage(true);
+      if (isLastBullet) showKillBanner('VIÊN ĐẠN CUỐI', f.name.toUpperCase());
 
-      if (f.id === 'fin_phoenix') {
+      if (f.id === 'fin_bloodmoon') {
+        $('stage').classList.add('dark-void'); setTimeout(() => $('stage').classList.remove('dark-void'), 1300);
+        pulseVignette('crimson', 1050);
+        specials.push({ type: 'eclipse', x: cw / 2, y: ch / 2, color: '#dc2626', life: 0, maxLife: 1.5 });
+        spawnParticleBurst(t.x, t.y, 28, { colors: ['#09040b', '#dc2626', '#7f1d1d'], shape: 'bat', minSpeed: 90, maxSpeed: 320, gravity: -45, minSize: 7, maxSize: 14, minLife: 0.7, maxLife: 1.4 });
+        setTimeout(() => rings.push({ x: t.x, y: t.y, r: 10, maxR: 220, color: '#ef4444', life: 0, maxLife: 0.65, width: 6 }), 200);
+      } else if (f.id === 'fin_phoenix') {
         applyScreenFlash('#fb923c', 0.6, 260); pulseVignette('fire', 950);
         specials.push({ type: 'formation', x: t.x, y: t.y, r: 108, color: '#f97316', life: 0, maxLife: 1.4 });
-        specials.push({ type: 'sunburst', x: t.x, y: t.y, rot: 0, color: '#fb923c', life: 0, maxLife: 1.4 });
-        rings.push({ x: t.x, y: t.y, r: 10, maxR: 210, color: '#fbbf24', life: 0, maxLife: 0.65, width: 6 });
-        spawnParticleBurst(t.x, t.y, 60, { colors: ['#fef08a', '#fbbf24', '#f97316', '#ef4444'], shape: 'ember', minSpeed: 95, maxSpeed: 390, gravity: -130, minLife: 0.65, maxLife: 1.35 });
+        spawnParticleBurst(t.x, t.y, 55, { colors: ['#fef08a', '#fbbf24', '#f97316', '#ef4444'], shape: 'ember', minSpeed: 95, maxSpeed: 390, gravity: -130 });
       } else if (f.id === 'fin_swords') {
         applyScreenFlash('#6ee7b7', 0.45, 220); pulseVignette('jade', 900);
         specials.push({ type: 'formation', x: t.x, y: t.y, r: 96, color: '#34d399', life: 0, maxLife: 1.35 });
         for (let k = 0; k < 14; k++) {
-          const ang = (k / 14) * Math.PI * 2 + Math.random() * 0.2, dist = 160 + Math.random() * 90;
+          const ang = (k / 14) * Math.PI * 2, dist = 160 + Math.random() * 80;
           specials.push({ type: 'flysword', sx: t.x + Math.cos(ang) * dist, sy: t.y + Math.sin(ang) * dist, tx: t.x, ty: t.y, color: k % 2 === 0 ? '#6ee7b7' : '#fbbf24', delay: k * 0.03, life: 0, maxLife: 0.55 });
         }
-        setTimeout(() => {
-          rings.push({ x: t.x, y: t.y, r: 8, maxR: 190, color: '#34d399', life: 0, maxLife: 0.6, width: 5 });
-          spawnParticleBurst(t.x, t.y, 48, { colors: ['#d1fae5', '#34d399', '#fbbf24', '#fff'], shape: 'petal', minSpeed: 90, maxSpeed: 360, gravity: 45, minSize: 5, maxSize: 10 });
-        }, 280);
       } else if (f.id === 'fin_thunder') {
         applyScreenFlash('#e0f2fe', 0.65, 200); pulseVignette('frost', 880);
-        specials.push({ type: 'formation', x: t.x, y: t.y + 8, r: 102, color: '#38bdf8', life: 0, maxLife: 1.35 });
         addLightning(t.x - 18, 0, t.x, t.y + 50, '#38bdf8', '#fff', 6.5, 4, 0.56);
         setTimeout(() => addLightning(t.x + 26, 0, t.x - 6, t.y + 42, '#7dd3fc', '#fff', 4.5, 3, 0.44), 100);
-        setTimeout(() => addLightning(t.x - 8, 0, t.x + 10, t.y + 45, '#e0f2fe', '#fff', 5, 3, 0.46), 230);
-        rings.push({ x: t.x, y: t.y, r: 10, maxR: 175, color: '#38bdf8', life: 0, maxLife: 0.58, width: 5 });
-        spawnParticleBurst(t.x, t.y, 46, { colors: ['#fff', '#bae6fd', '#38bdf8', '#0284c7'], shape: 'spark', minSpeed: 115, maxSpeed: 380, gravity: 150 });
       } else if (f.id === 'fin_gold') {
         applyScreenFlash('#fde047', 0.56, 240);
         specials.push({ type: 'formation', x: t.x, y: t.y, r: 112, color: '#fbbf24', life: 0, maxLife: 1.45 });
-        specials.push({ type: 'sunburst', x: t.x, y: t.y, rot: 0, color: '#fbbf24', life: 0, maxLife: 1.45 });
-        rings.push({ x: t.x, y: t.y, r: 10, maxR: 195, color: '#fde047', life: 0, maxLife: 0.65, width: 6 });
-        spawnParticleBurst(t.x, t.y, 52, { colors: ['#fef08a', '#fbbf24', '#f59e0b', '#fff'], shape: 'shard', minSpeed: 95, maxSpeed: 400, minSize: 4, maxSize: 12, gravity: 220, minLife: 0.7, maxLife: 1.35 });
+        spawnParticleBurst(t.x, t.y, 48, { colors: ['#fef08a', '#fbbf24', '#fff'], shape: 'shard', minSpeed: 95, maxSpeed: 400, minSize: 4, maxSize: 12, gravity: 220 });
       } else if (f.id === 'fin_void') {
         $('stage').classList.add('dark-void'); setTimeout(() => $('stage').classList.remove('dark-void'), 1150);
         specials.push({ type: 'blackhole', x: t.x, y: t.y, r: 8, maxR: 96, life: 0, maxLife: 1.25 });
-        for (let i = 0; i < 46; i++) {
-          const ang = Math.random() * Math.PI * 2, dist = 110 + Math.random() * 145;
-          particles.push({ x: t.x + Math.cos(ang) * dist, y: t.y + Math.sin(ang) * dist, vx: 0, vy: 0, size: 3 + Math.random() * 5, color: randPick(['#c084fc', '#9333ea', '#e879f9', '#1e1b4b']), life: 0, maxLife: 0.75 + Math.random() * 0.28, gravity: 0, drag: 1, shape: 'void', targetX: t.x, targetY: t.y, rot: 0, vrot: 0 });
-        }
-        setTimeout(() => { applyScreenFlash('#c084fc', 0.48, 220); rings.push({ x: t.x, y: t.y, r: 8, maxR: 220, color: '#a855f7', life: 0, maxLife: 0.6, width: 7 }); spawnParticleBurst(t.x, t.y, 44, { colors: ['#fff', '#e879f9', '#a855f7'], shape: 'spark', minSpeed: 130, maxSpeed: 400, gravity: 80 }); }, 540);
-      } else if (f.id === 'fin_eclipse') {
-        $('stage').classList.add('dark-void'); setTimeout(() => $('stage').classList.remove('dark-void'), 1280);
-        specials.push({ type: 'eclipse', x: cw / 2, y: ch / 2, life: 0, maxLife: 1.5 });
-        setTimeout(() => {
-          applyScreenFlash('#e879f9', 0.52, 180);
-          specials.push({ type: 'slash', x: t.x, y: t.y, angle: -0.35, len: 310, color: '#f0abfc', life: 0, maxLife: 0.6 });
-          specials.push({ type: 'slash', x: cw / 2, y: ch / 2, angle: 0.22, len: cw * 0.9, color: '#ef4444', life: 0, maxLife: 0.55 });
-          spawnParticleBurst(t.x, t.y, 50, { colors: ['#f5d0fe', '#d946ef', '#ef4444', '#7e22ce'], shape: 'petal', minSpeed: 85, maxSpeed: 340, gravity: 65, minSize: 5, maxSize: 10, minLife: 0.75, maxLife: 1.5 });
-        }, 280);
       } else {
         applyScreenFlash('#ef4444', 0.48, 220);
         rings.push({ x: t.x, y: t.y, r: 8, maxR: 155, color: '#ef4444', life: 0, maxLife: 0.5, width: 5 });
-        spawnParticleBurst(t.x, t.y, 38, { colors: ['#fff', '#fca5a5', '#ef4444', '#7f1d1d'], shape: 'spark', minSpeed: 95, maxSpeed: 340, gravity: 240 });
+        spawnParticleBurst(t.x, t.y, 38, { colors: ['#fff', '#fca5a5', '#ef4444'], shape: 'spark', minSpeed: 95, maxSpeed: 340, gravity: 240 });
       }
     }
 
@@ -1145,48 +1289,28 @@
         if (s.type === 'lasersight') {
           ctx.strokeStyle = s.color; ctx.globalAlpha = Math.max(0, (1 - p) * 0.75); ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
           ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
-          ctx.setLineDash([]); ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(s.x2, s.y2, 5 + (1 - p) * 4, 0, Math.PI * 2); ctx.fill();
         } else if (s.type === 'formation') {
           ctx.translate(s.x, s.y); ctx.rotate(p * Math.PI * 1.6); ctx.globalAlpha = Math.sin(p * Math.PI) * 0.9;
           ctx.strokeStyle = s.color; ctx.shadowColor = s.color; ctx.shadowBlur = 16; ctx.lineWidth = 2.4;
           const R = s.r * (0.65 + p * 0.45);
           ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
           ctx.beginPath(); ctx.arc(0, 0, R * 0.78, 0, Math.PI * 2); ctx.stroke();
-          for (let tri = 0; tri < 2; tri++) {
-            ctx.beginPath();
-            for (let k = 0; k < 3; k++) {
-              const a = (k / 3) * Math.PI * 2 + (tri * Math.PI) / 3;
-              const px = Math.cos(a) * R * 0.78, py = Math.sin(a) * R * 0.78;
-              if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-            }
-            ctx.closePath(); ctx.stroke();
-          }
-          for (let k = 0; k < 8; k++) {
-            const a = (k / 8) * Math.PI * 2;
-            ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * 0.84, Math.sin(a) * R * 0.84); ctx.lineTo(Math.cos(a) * R * 0.96, Math.sin(a) * R * 0.96); ctx.stroke();
-          }
         } else if (s.type === 'flysword') {
           const ease = 1 - Math.pow(1 - p, 2);
-          const x = s.sx + (s.tx - s.sx) * ease, y = s.sy + (s.ty - s.sy) * ease;
-          ctx.translate(x, y); ctx.rotate(Math.atan2(s.ty - s.sy, s.tx - s.sx));
-          ctx.globalAlpha = p < 0.85 ? 1 : (1 - p) / 0.15;
+          ctx.translate(s.sx + (s.tx - s.sx) * ease, s.sy + (s.ty - s.sy) * ease);
+          ctx.rotate(Math.atan2(s.ty - s.sy, s.tx - s.sx));
           ctx.fillStyle = s.color; ctx.shadowColor = s.color; ctx.shadowBlur = 14;
           ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(-10, -4.5); ctx.lineTo(-10, 4.5); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.fillRect(-16, -1.6, 26, 3.2); ctx.fillStyle = '#fbbf24'; ctx.fillRect(-11, -7, 3, 14);
-        } else if (s.type === 'sunburst') {
-          ctx.translate(s.x, s.y); s.rot += dt * 1.5; ctx.rotate(s.rot); ctx.globalAlpha = Math.sin(p * Math.PI) * 0.55; ctx.fillStyle = s.color;
-          for (let k = 0; k < 12; k++) { ctx.rotate((Math.PI * 2) / 12); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-14, -270); ctx.lineTo(14, -270); ctx.closePath(); ctx.fill(); }
         } else if (s.type === 'blackhole') {
           const rad = Math.max(2, p < 0.5 ? s.maxR * (p * 2) : s.maxR * (1 - (p - 0.5) * 1.9));
           const g = ctx.createRadialGradient(s.x, s.y, rad * 0.25, s.x, s.y, rad * 1.5);
-          g.addColorStop(0, '#000'); g.addColorStop(0.55, '#581c87'); g.addColorStop(0.8, 'rgba(192,132,252,0.55)'); g.addColorStop(1, 'transparent');
+          g.addColorStop(0, '#000'); g.addColorStop(0.55, '#581c87'); g.addColorStop(1, 'transparent');
           ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, rad * 1.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#030107'; ctx.beginPath(); ctx.arc(s.x, s.y, rad * 0.55, 0, Math.PI * 2); ctx.fill();
         } else if (s.type === 'eclipse') {
           ctx.globalAlpha = Math.sin(p * Math.PI) * 0.92;
-          const R = Math.min(cw, ch) * 0.42;
+          const R = Math.min(cw, ch) * 0.36;
           const g = ctx.createRadialGradient(s.x, s.y, R * 0.8, s.x, s.y, R * 1.65);
-          g.addColorStop(0, '#f0abfc'); g.addColorStop(0.3, '#9333ea'); g.addColorStop(1, 'transparent');
+          g.addColorStop(0, s.color || '#f0abfc'); g.addColorStop(1, 'transparent');
           ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, R * 1.65, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#09040f'; ctx.beginPath(); ctx.arc(s.x, s.y, R * 0.86, 0, Math.PI * 2); ctx.fill();
         } else if (s.type === 'slash') {
@@ -1194,57 +1318,50 @@
           const curLen = s.len * Math.min(1, p * 4);
           ctx.strokeStyle = s.color; ctx.shadowColor = s.color; ctx.shadowBlur = 18; ctx.lineWidth = (1 - p) * 14 + 2; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(-curLen / 2, 0); ctx.lineTo(curLen / 2, 0); ctx.stroke();
-          ctx.strokeStyle = '#fff'; ctx.lineWidth = (1 - p) * 4 + 1; ctx.stroke();
         }
         ctx.restore();
       }
       for (let i = tracers.length - 1; i >= 0; i--) {
         const tr = tracers[i]; tr.life += dt; const p = tr.life / tr.maxLife;
         if (p >= 1) { tracers.splice(i, 1); continue; }
-        ctx.save(); ctx.globalAlpha = 1 - p; ctx.strokeStyle = tr.color; ctx.shadowColor = tr.color; ctx.shadowBlur = 14;
-        ctx.lineWidth = tr.width * (1 - p * 0.5); ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(tr.x1, tr.y1); ctx.lineTo(tr.x2, tr.y2); ctx.stroke();
-        ctx.strokeStyle = tr.coreColor; ctx.lineWidth = Math.max(1, tr.width * 0.4 * (1 - p)); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.globalAlpha = 1 - p; ctx.strokeStyle = tr.color; ctx.lineWidth = tr.width * (1 - p * 0.5);
+        ctx.beginPath(); ctx.moveTo(tr.x1, tr.y1); ctx.lineTo(tr.x2, tr.y2); ctx.stroke(); ctx.restore();
       }
       for (let i = bolts.length - 1; i >= 0; i--) {
         const b = bolts[i]; b.life += dt; const p = b.life / b.maxLife;
         if (p >= 1) { bolts.splice(i, 1); continue; }
-        ctx.save(); ctx.globalAlpha = (1 - p) * (Math.random() > 0.2 ? 1 : 0.4); ctx.lineCap = 'round';
-        for (const seg of b.segs) {
-          ctx.strokeStyle = b.color; ctx.shadowColor = b.color; ctx.shadowBlur = 16;
-          ctx.lineWidth = seg.main ? b.width * (1 - p * 0.4) : b.width * 0.45;
-          ctx.beginPath(); ctx.moveTo(seg.x1, seg.y1); ctx.lineTo(seg.x2, seg.y2); ctx.stroke();
-          ctx.strokeStyle = b.glow; ctx.shadowBlur = 0; ctx.lineWidth = Math.max(0.8, (seg.main ? b.width : b.width * 0.4) * 0.35); ctx.stroke();
-        }
+        ctx.save(); ctx.globalAlpha = 1 - p; ctx.strokeStyle = b.color; ctx.shadowColor = b.color; ctx.shadowBlur = 14;
+        for (const seg of b.segs) { ctx.lineWidth = seg.main ? b.width : b.width * 0.45; ctx.beginPath(); ctx.moveTo(seg.x1, seg.y1); ctx.lineTo(seg.x2, seg.y2); ctx.stroke(); }
         ctx.restore();
       }
       for (let i = rings.length - 1; i >= 0; i--) {
         const r = rings[i]; r.life += dt; const p = r.life / r.maxLife;
         if (p >= 1) { rings.splice(i, 1); continue; }
-        const curR = r.r + (r.maxR - r.r) * (1 - Math.pow(1 - p, 3));
-        ctx.save(); ctx.globalAlpha = (1 - p) * 0.9; ctx.strokeStyle = r.color; ctx.shadowColor = r.color; ctx.shadowBlur = 12;
-        ctx.lineWidth = Math.max(1, r.width * (1 - p)); ctx.beginPath(); ctx.arc(r.x, r.y, curR, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.globalAlpha = 1 - p; ctx.strokeStyle = r.color; ctx.lineWidth = Math.max(1, r.width * (1 - p));
+        ctx.beginPath(); ctx.arc(r.x, r.y, r.r + (r.maxR - r.r) * (1 - Math.pow(1 - p, 3)), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
       }
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i]; pt.life += dt; const p = pt.life / pt.maxLife;
         if (p >= 1) { particles.splice(i, 1); continue; }
-        if (pt.shape === 'void') { pt.x += (pt.targetX - pt.x) * dt * 5.2; pt.y += (pt.targetY - pt.y) * dt * 5.2; }
-        else { pt.vx *= Math.pow(pt.drag, dt * 60); pt.vy *= Math.pow(pt.drag, dt * 60); pt.vy += pt.gravity * dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.rot += pt.vrot * dt; }
+        pt.vx *= Math.pow(pt.drag, dt * 60); pt.vy *= Math.pow(pt.drag, dt * 60); pt.vy += pt.gravity * dt;
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.rot += pt.vrot * dt;
         ctx.save(); ctx.globalAlpha = Math.max(0, pt.shape === 'smoke' ? (1 - p) * 0.36 : 1 - p);
         ctx.translate(pt.x, pt.y); ctx.rotate(pt.rot); ctx.fillStyle = pt.color;
-        if (pt.shape === 'shard') { ctx.shadowColor = pt.color; ctx.shadowBlur = 6; ctx.beginPath(); ctx.moveTo(0, -pt.size); ctx.lineTo(pt.size * 0.6, 0); ctx.lineTo(0, pt.size); ctx.lineTo(-pt.size * 0.6, 0); ctx.closePath(); ctx.fill(); }
-        else if (pt.shape === 'confetti') { ctx.fillRect(-pt.size, -pt.size * 0.45, pt.size * 2, pt.size * 0.9); }
-        else if (pt.shape === 'spark') { const w = pt.size * 2.2; ctx.shadowColor = pt.color; ctx.shadowBlur = 8; ctx.fillRect(-w / 2, -pt.size * 0.32, w, pt.size * 0.64); }
+        if (pt.shape === 'bat') {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-pt.size, -pt.size * 0.6); ctx.lineTo(-pt.size * 0.5, pt.size * 0.4); ctx.lineTo(0, pt.size * 0.1); ctx.lineTo(pt.size * 0.5, pt.size * 0.4); ctx.lineTo(pt.size, -pt.size * 0.6); ctx.closePath(); ctx.fill();
+        } else if (pt.shape === 'shard') {
+          ctx.beginPath(); ctx.moveTo(0, -pt.size); ctx.lineTo(pt.size * 0.6, 0); ctx.lineTo(0, pt.size); ctx.lineTo(-pt.size * 0.6, 0); ctx.closePath(); ctx.fill();
+        } else if (pt.shape === 'confetti') ctx.fillRect(-pt.size, -pt.size * 0.45, pt.size * 2, pt.size * 0.9);
+        else if (pt.shape === 'spark') ctx.fillRect(-pt.size, -pt.size * 0.3, pt.size * 2, pt.size * 0.6);
         else if (pt.shape === 'petal') { ctx.beginPath(); ctx.ellipse(0, 0, pt.size, pt.size * 0.45, 0, 0, Math.PI * 2); ctx.fill(); }
-        else if (pt.shape === 'smoke') { ctx.beginPath(); ctx.arc(0, 0, pt.size * (0.8 + p * 1.4), 0, Math.PI * 2); ctx.fill(); }
-        else { ctx.shadowColor = pt.color; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(0, 0, pt.size * (1 - p * 0.4), 0, Math.PI * 2); ctx.fill(); }
+        else { ctx.beginPath(); ctx.arc(0, 0, pt.size * (pt.shape === 'smoke' ? 0.8 + p * 1.4 : 1 - p * 0.4), 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
       }
       for (let i = casings.length - 1; i >= 0; i--) {
         const c = casings[i]; c.life += dt; const p = c.life / c.maxLife;
         if (p >= 1) { casings.splice(i, 1); continue; }
         c.vy += 640 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vrot * dt;
-        if (c.y >= c.groundY) { c.y = c.groundY; c.vy = -c.vy * 0.42; c.vx *= 0.68; c.vrot *= 0.55; if (c.bounces < 2) { c.bounces++; playShellClink(); } }
+        if (c.y >= c.groundY) { c.y = c.groundY; c.vy = -c.vy * 0.42; c.vx *= 0.68; if (c.bounces < 2) { c.bounces++; playShellClink(); } }
         ctx.save(); ctx.globalAlpha = Math.max(0, p > 0.7 ? (1 - p) / 0.3 : 1);
         ctx.translate(c.x, c.y); ctx.rotate(c.rot);
         ctx.fillStyle = c.live ? '#ef4444' : '#3b82f6'; ctx.fillRect(-5, -8, 10, 12);
@@ -1255,38 +1372,40 @@
         if (p >= 1) { floatTexts.splice(i, 1); continue; }
         ft.y += ft.vy * dt; ft.vy *= 0.94;
         ctx.save(); ctx.globalAlpha = Math.max(0, p > 0.65 ? (1 - p) / 0.35 : 1);
-        ctx.translate(ft.x, ft.y); ctx.scale(p < 0.15 ? 0.6 + (p / 0.15) * 0.55 : 1.05, p < 0.15 ? 0.6 + (p / 0.15) * 0.55 : 1.05);
-        ctx.font = `900 ${ft.size}px system-ui, sans-serif`; ctx.textAlign = 'center';
+        ctx.translate(ft.x, ft.y); ctx.font = `900 ${ft.size}px system-ui, sans-serif`; ctx.textAlign = 'center';
         ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText(ft.text, 0, 0); ctx.fillStyle = ft.color; ctx.fillText(ft.text, 0, 0); ctx.restore();
       }
       requestAnimationFrame(animateFX);
     }
 
-    // Tới lượt ai thì hiện skin súng người đó
     function applySkin(overrideSkinId = null) {
       const turnPlayer = state.players[state.turnIdx];
       const useId = overrideSkinId || (turnPlayer ? (turnPlayer.id === mySeatId ? equippedSkin : (turnPlayer.gunSkin || 'default')) : equippedSkin);
       const s = SKINS.find(x => x.id === useId) || SKINS[0];
       $('shotgun').innerHTML = buildShotgunSVG(s, state.sawed);
       $('shotgun').style.filter = s.glow || 'none';
+      const aura = $('gunAura');
+      if (s.aura) {
+        aura.style.background = `radial-gradient(ellipse, ${s.aura} 0%, transparent 72%)`;
+        aura.style.boxShadow = `0 0 28px ${s.aura}`;
+        aura.className = 'gun-aura ' + (s.rarity === 'legend' ? 'legend' : 'on');
+      } else {
+        aura.className = 'gun-aura';
+      }
     }
 
-    // ---------- TARGET PICKER MODAL ----------
     function openTargetPicker(title, candidates, onPick) {
       $('targetModalTitle').textContent = title;
       $('targetList').innerHTML = candidates.map(p =>
         `<button class="btn btn-enemy" style="padding:10px" data-tid="${p.id}">${p.name} (${p.hp} HP • ${p.items.length} đồ)</button>`
       ).join('');
       $('targetList').querySelectorAll('button').forEach(btn => {
-        btn.onclick = () => {
-          $('targetModal').classList.remove('open');
-          onPick(Number(btn.dataset.tid));
-        };
+        btn.onclick = () => { $('targetModal').classList.remove('open'); onPick(Number(btn.dataset.tid)); };
       });
       $('targetModal').classList.add('open');
     }
 
-    // ---------- MULTIPLAYER 2–4 PLAYERS ----------
+    // ---------- MULTIPLAYER 2–8 PLAYERS ----------
     function makeCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let out = ''; for (let i = 0; i < 5; i++) out += chars[Math.floor(Math.random() * chars.length)];
@@ -1297,13 +1416,13 @@
     function updateRosterUI() {
       if (!isOnline && lobbyPlayers.length === 0) { $('rosterBox').style.display = 'none'; $('startMultiBtn').style.display = 'none'; return; }
       $('rosterBox').style.display = 'flex';
-      $('rosterBox').innerHTML = lobbyPlayers.map((p, i) => `<span class="roster-chip">#${i + 1} ${p.name}${i === 0 ? ' (Host)' : ''}</span>`).join('');
+      $('rosterBox').innerHTML = lobbyPlayers.map((p, i) => `<span class="roster-chip">#${i + 1} ${esc(p.name)}${i === 0 ? ' (Host)' : ''}</span>`).join('');
       $('startMultiBtn').style.display = (isHost && lobbyPlayers.length >= 2) ? 'block' : 'none';
       $('leaveRoomBtn').style.display = 'inline-block';
     }
     function updateModeUI() {
       if (isOnline) {
-        $('modeLabel').innerHTML = `Chế độ: <b style="color:#6ee7b7">Online ${state.players.length} người (${currentRoomCode})</b>`;
+        $('modeLabel').innerHTML = `Chế độ: <b style="color:#6ee7b7">Online ${state.players.length}/8 người (${currentRoomCode})</b>`;
         $('leaveRoomBtn').style.display = 'inline-block';
       } else {
         $('modeLabel').innerHTML = `Chế độ: <b>Đánh máy</b> • Phím: <b>A/←</b> bắn • <b>D/→</b> tự bắn • <b>1-4</b> đồ • <b>M</b> âm`;
@@ -1341,9 +1460,9 @@
       $('roomCodeText').textContent = currentRoomCode; $('hostRoomInfo').style.display = 'block';
       updateRosterUI(); updateModeUI(); setOnlineStatus('Đang tạo phòng...');
       peer = new Peer(PEER_PREFIX + currentRoomCode);
-      peer.on('open', () => setOnlineStatus(`Đã mở phòng ${currentRoomCode}. Chờ bạn vào (2–4 người)...`));
+      peer.on('open', () => setOnlineStatus(`Đã mở phòng ${currentRoomCode}. Chờ bạn vào (2–8 người)...`));
       peer.on('connection', c => {
-        if (matchStarted || lobbyPlayers.length >= 4) { c.on('open', () => { c.send({ type: 'full' }); c.close(); }); return; }
+        if (matchStarted || lobbyPlayers.length >= 8) { c.on('open', () => { c.send({ type: 'full' }); c.close(); }); return; }
         c.on('data', data => {
           if (data.type === 'hello') {
             const seatId = lobbyPlayers.length;
@@ -1351,7 +1470,14 @@
             lobbyPlayers.push({ id: seatId, name: (data.name || `Khách ${seatId}`).slice(0, 12), charSkin: data.charSkin || 'char_default', gunSkin: data.gunSkin || 'default', blankFx: data.blankFx || 'blank_default', peerId: c.peer });
             c.send({ type: 'welcome', seatId, lobby: lobbyPlayers });
             broadcast({ type: 'lobby', lobby: lobbyPlayers });
-            updateRosterUI(); setOnlineStatus(`Đã có ${lobbyPlayers.length}/4 người trong phòng.`);
+            appendChat('', `${data.name || 'Khách'} đã vào phòng.`, true);
+            updateRosterUI(); setOnlineStatus(`Đã có ${lobbyPlayers.length}/8 người trong phòng.`);
+          } else if (data.type === 'chat') {
+            appendChat(data.name, data.text);
+            broadcast({ type: 'chat', name: data.name, text: data.text });
+          } else if (data.type === 'emote') {
+            showEmoteBubble(data.seatId, data.emoji, data.text);
+            broadcast(data);
           } else if (data.type === 'cosmetics') {
             const g = guestConns[c.peer]; if (!g) return;
             const lp = lobbyPlayers[g.seatId]; if (lp) { lp.charSkin = data.charSkin || lp.charSkin; lp.gunSkin = data.gunSkin || lp.gunSkin; lp.blankFx = data.blankFx || lp.blankFx; }
@@ -1373,8 +1499,8 @@
               updateRosterUI(); broadcast({ type: 'lobby', lobby: lobbyPlayers });
             } else if (state.players[leftSeat]) {
               state.players[leftSeat].hp = 0; state.players[leftSeat].alive = false;
-              log(`<b>${state.players[leftSeat].name}</b> đã rời phòng.`);
-              broadcast({ type: 'log', msg: `<b>${state.players[leftSeat].name}</b> đã rời phòng.` });
+              const msg = `<b>${state.players[leftSeat].name}</b> đã rời phòng.`;
+              log(msg); broadcast({ type: 'log', msg });
               if (!checkMultiEnd()) { if (state.turnIdx === leftSeat) advanceTurn(leftSeat, leftSeat, false); else { render(); broadcastState(); } }
             }
           }
@@ -1393,10 +1519,12 @@
         hostConn = peer.connect(PEER_PREFIX + code);
         hostConn.on('open', () => hostConn.send({ type: 'hello', name: myNick(), charSkin: equippedChar, gunSkin: equippedSkin, blankFx: equippedBlank }));
         hostConn.on('data', data => {
-          if (data.type === 'full') { setOnlineStatus('Phòng đã đủ 4 người hoặc đã bắt đầu.'); leaveRoom(false); }
+          if (data.type === 'full') { setOnlineStatus('Phòng đã đủ 8 người hoặc đã bắt đầu.'); leaveRoom(false); }
           else if (data.type === 'welcome') { isOnline = true; mySeatId = data.seatId; lobbyPlayers = data.lobby; updateRosterUI(); updateModeUI(); setOnlineStatus(`Đã vào phòng ${code}! Đợi chủ phòng bấm Bắt đầu.`); }
           else if (data.type === 'lobby') { lobbyPlayers = data.lobby; updateRosterUI(); }
           else if (data.type === 'start') { matchStarted = true; $('onlineModal').classList.remove('open'); }
+          else if (data.type === 'chat') appendChat(data.name, data.text);
+          else if (data.type === 'emote') showEmoteBubble(data.seatId, data.emoji, data.text);
           else if (data.type === 'state') {
             const prev = state.guestShellMeta.count;
             state.round = data.round; state.baseMaxHp = data.baseMaxHp; state.players = data.players;
@@ -1411,7 +1539,7 @@
             render(); const first = $('shellsView').firstElementChild; if (first) first.classList.add('scan-fx');
           } else if (data.type === 'shot_fx') {
             state.playerKnowsCurrent = null;
-            playShotFXOnly(data.shooterId, data.targetId, data.live, data.dmg, data.sawed, data.hitFx, data.isKill, data.finFx, data.blankFx, data.revived);
+            playShotFXOnly(data.shooterId, data.targetId, data.live, data.dmg, data.sawed, data.hitFx, data.isKill, data.finFx, data.blankFx, data.revived, data.isLastBullet, data.vampHeal);
           } else if (data.type === 'item_fx') {
             playItemSound(data.itemId);
             if (data.itemId === 'beer') spawnCasing(data.live);
@@ -1439,7 +1567,6 @@
       updateModeUI(); setOnlineStatus('');
       if (resetGame) startSoloRound(1);
     }
-
     function startMultiFromLobby() {
       if (!isHost || lobbyPlayers.length < 2) return;
       matchStarted = true; $('onlineModal').classList.remove('open');
@@ -1453,7 +1580,6 @@
       const items = cd.skillType === 'passive_glass' ? ['glass'] : [];
       return { id, name, hp: maxHp, maxHp, items, cuffed: false, charSkin, gunSkin: gunSkin || 'default', blankFx: blankFx || 'blank_default', isBot, alive: true, skillUsed: false, revived: false };
     }
-
     function startSoloRound(roundNum) {
       clearGameTimers();
       isOnline = false; matchStarted = false; mySeatId = 0;
@@ -1461,26 +1587,24 @@
       state.baseMaxHp = roundNum === 1 ? 3 : roundNum === 2 ? 4 : 5;
       state.players = [
         makePlayerObj(0, 'Cậu', equippedChar, equippedSkin, equippedBlank, false, state.baseMaxHp),
-        makePlayerObj(1, 'Đối thủ', 'char_ghost', 'bloodmoon', 'blank_spark', true, state.baseMaxHp)
+        makePlayerObj(1, 'Đối thủ', 'char_vampire', 'halloween_bat', 'blank_pumpkin', true, state.baseMaxHp)
       ];
       state.turnIdx = 0; state.busy = false; state.sawed = false;
       $('stage').classList.remove('tension', 'dark-void');
       loadShells(); updateModeUI(); render(true);
     }
-
     function startMultiRound(roundNum) {
       clearGameTimers();
       state.round = roundNum;
-      state.baseMaxHp = lobbyPlayers.length >= 3 ? 3 : (roundNum === 1 ? 3 : 4);
+      state.baseMaxHp = lobbyPlayers.length >= 5 ? 3 : (lobbyPlayers.length >= 3 ? 3 : (roundNum === 1 ? 3 : 4));
       state.players = lobbyPlayers.map((lp, idx) => makePlayerObj(idx, lp.name, lp.charSkin || 'char_default', lp.gunSkin || 'default', lp.blankFx || 'blank_default', false, state.baseMaxHp));
       state.turnIdx = 0; state.busy = false; state.sawed = false;
       $('stage').classList.remove('tension', 'dark-void');
       loadShells(); updateModeUI(); render(true); broadcastState();
     }
-
     function loadShells() {
       const n = state.players.filter(p => p.alive).length || 2;
-      const total = Math.max(4, Math.min(8, 2 + n + Math.min(state.round, 3)));
+      const total = Math.max(4, Math.min(10, 2 + n + Math.min(state.round, 2)));
       const liveCount = Math.max(1, Math.min(total - 1, Math.floor(total / 2) + (Math.random() < 0.4 ? 1 : 0)));
       const blankCount = total - liveCount;
       state.shells = [];
@@ -1493,10 +1617,7 @@
       state.knownShell = null; state.playerKnowsCurrent = null; state.sawed = false;
       applySkin();
       const give = state.round === 1 ? 2 : 3;
-      state.players.forEach(p => {
-        if (!p.alive) return;
-        for (let i = 0; i < give; i++) if (p.items.length < 4) p.items.push(randItem());
-      });
+      state.players.forEach(p => { if (!p.alive) return; for (let i = 0; i < give; i++) if (p.items.length < 4) p.items.push(randItem()); });
       const gw = $('gunWrap'); gw.style.transform = ''; gw.className = 'gun-wrap spinning';
       queueTimer(() => { if (gw.classList.contains('spinning')) gw.className = 'gun-wrap idle'; }, 550);
       playRackSound();
@@ -1514,9 +1635,9 @@
       const hpMax = p.maxHp || state.baseMaxHp;
       const hpStr = p.alive ? ('♥'.repeat(Math.max(0, p.hp)) + '·'.repeat(Math.max(0, hpMax - p.hp))) : '—';
       const itemsHTML = isMe
-        ? (p.items.map((id, i) => `<button class="item-btn" ${state.turnIdx !== mySeatId || state.busy || !p.alive ? 'disabled' : ''} onclick="useLocalItem(${i})">${i + 1}. ${itemName(id)}</button>`).join('') || '<span style="font-size:11px;color:var(--muted)">Hết đồ</span>')
-        : (p.items.map(id => `<span class="item-btn" style="cursor:default;opacity:0.8">${itemName(id)}</span>`).join('') || '<span style="font-size:11px;color:var(--muted)">Trống</span>');
-      const isActiveSkill = ['scan', 'freeze', 'heal', 'eject'].includes(cd.skillType);
+        ? (p.items.map((id, i) => `<button class="item-btn" ${state.turnIdx !== mySeatId || state.busy || !p.alive ? 'disabled' : ''} onclick="useLocalItem(${i})">${i + 1}. ${itemName(id)}</button>`).join('') || '<span style="font-size:10.5px;color:var(--muted)">Hết đồ</span>')
+        : (p.items.map(id => `<span class="item-btn" style="cursor:default;opacity:0.8">${itemName(id)}</span>`).join('') || '<span style="font-size:10.5px;color:var(--muted)">Trống</span>');
+      const isActiveSkill = ['scan', 'freeze', 'heal', 'eject', 'scare'].includes(cd.skillType);
       const skillHTML = (isMe && isActiveSkill)
         ? `<button class="skill-btn" ${state.turnIdx !== mySeatId || state.busy || !p.alive || p.skillUsed ? 'disabled' : ''} onclick="useLocalSkill()">Kỹ năng: ${cd.skillName}${p.skillUsed ? ' (Đã dùng)' : ''}</button>`
         : `<div class="char-sub">${cd.skillName}${cd.skillType === 'passive_revive' && !p.revived ? ' (Sẵn sàng)' : ''}</div>`;
@@ -1524,11 +1645,11 @@
         <div class="${classes}" id="seat-${p.id}">
           ${buildAvatarSVG(useChar)}
           <div class="fighter-name">
-            <span>${p.name}${isMe ? ' (Bạn)' : ''}</span>
+            <span>${esc(p.name)}${isMe ? ' (Bạn)' : ''}</span>
             ${!p.alive ? '<span class="badge dead">LOẠI</span>' : ''}
             ${p.cuffed ? '<span class="badge cuff">CÒNG</span>' : ''}
             ${isTurn && state.sawed ? '<span class="badge saw">X2</span>' : ''}
-            ${cd.skillType === 'passive_revive' && p.revived ? '<span class="badge revive">ĐÃ HỒI SINH</span>' : ''}
+            ${cd.skillType === 'passive_revive' && p.revived ? '<span class="badge revive">HỒI SINH</span>' : ''}
           </div>
           <div class="hp">${hpStr}</div>
           <div class="items">${itemsHTML}</div>
@@ -1537,8 +1658,11 @@
     }
 
     function render(animateShells = false) {
-      const multi = state.players.length > 2;
-      $('stage').classList.toggle('multi', multi);
+      const n = state.players.length;
+      const isMulti4 = n > 2 && n <= 4;
+      const isMulti8 = n > 4;
+      $('stage').classList.toggle('multi', isMulti4);
+      $('stage').classList.toggle('multi-8', isMulti8);
       $('roundNum').textContent = state.round;
       $('streakNum').textContent = state.streak;
       $('winsNum').textContent = state.wins;
@@ -1551,7 +1675,7 @@
       turnPill.textContent = curP ? (curP.id === mySeatId ? 'Lượt cậu' : `Lượt ${curP.name}`) : '...';
       turnPill.className = 'turn-pill ' + (curP?.id === mySeatId ? 'your-turn' : 'enemy-turn');
 
-      if (!multi) {
+      if (n <= 2) {
         $('spotlight').className = 'spotlight ' + (state.turnIdx === mySeatId ? 'at-player' : 'at-enemy');
         const other = state.players.find(p => p.id !== mySeatId) || state.players[1];
         const me = state.players.find(p => p.id === mySeatId) || state.players[0];
@@ -1560,8 +1684,9 @@
       } else {
         const others = state.players.filter(p => p.id !== mySeatId);
         const me = state.players.find(p => p.id === mySeatId);
-        $('seatsTop').innerHTML = others.slice(0, 2).map(renderSeatHTML).join('');
-        $('seatsBottom').innerHTML = (others[2] ? renderSeatHTML(others[2]) : '') + (me ? renderSeatHTML(me) : '');
+        const topCount = Math.ceil(others.length / 2);
+        $('seatsTop').innerHTML = others.slice(0, topCount).map(renderSeatHTML).join('');
+        $('seatsBottom').innerHTML = others.slice(topCount).map(renderSeatHTML).join('') + (me ? renderSeatHTML(me) : '');
       }
 
       const myObj = state.players[mySeatId];
@@ -1579,28 +1704,26 @@
 
       $('shellsView').innerHTML = Array.from({ length: shellCount }).map((_, idx) => {
         const cls = (idx === 0 && state.playerKnowsCurrent !== null) ? (state.playerKnowsCurrent ? 'live' : 'blank') : 'unknown';
-        return `<div class="shell ${cls} ${animateShells ? 'pop-in" style="animation-delay:' + (idx * 55) + 'ms' : ''}"></div>`;
+        return `<div class="shell ${cls} ${animateShells ? 'pop-in" style="animation-delay:' + (idx * 45) + 'ms' : ''}"></div>`;
       }).join('');
 
       const aliveEnemies = state.players.filter(p => p.id !== mySeatId && p.alive);
       const btns = aliveEnemies.map(en =>
-        `<button class="btn btn-enemy" ${!myTurn ? 'disabled' : ''} onclick="fireLocal(${en.id})">Bắn ${en.name}${!multi ? ' (A/←)' : ''}</button>`
+        `<button class="btn btn-enemy" ${!myTurn ? 'disabled' : ''} onclick="fireLocal(${en.id})">Bắn ${esc(en.name)}${n === 2 ? ' (A/←)' : ''}</button>`
       );
-      btns.push(`<button class="btn btn-self" ${!myTurn ? 'disabled' : ''} onclick="fireLocal(${mySeatId})">Tự bắn mình${!multi ? ' (D/→)' : ''}</button>`);
+      btns.push(`<button class="btn btn-self" ${!myTurn ? 'disabled' : ''} onclick="fireLocal(${mySeatId})">Tự bắn mình${n === 2 ? ' (D/→)' : ''}</button>`);
       $('actionsBar').innerHTML = btns.join('');
     }
 
-    // ---------- SKILLS ----------
+    // ---------- SKILLS & ITEMS ----------
     function useLocalSkill() {
       if (state.turnIdx !== mySeatId || state.busy) return;
-      const me = state.players[mySeatId];
       const cd = getCharDef(equippedChar);
-      if (cd.skillType === 'freeze') {
-        const enemies = state.players.filter(p => p.id !== mySeatId && p.alive);
-        if (enemies.length > 1) {
-          return openTargetPicker('Chọn người bị Hàn Băng', enemies, tid => sendSkill(tid));
-        }
-        return sendSkill(enemies[0]?.id);
+      if (cd.skillType === 'freeze' || cd.skillType === 'scare') {
+        const enemies = state.players.filter(p => p.id !== mySeatId && p.alive && (cd.skillType !== 'scare' || p.items.length > 0));
+        if (enemies.length === 0) { log('Chẳng ai có mục tiêu hợp lệ.'); return; }
+        if (enemies.length > 1) return openTargetPicker(cd.skillType === 'freeze' ? 'Chọn người bị Hàn Băng' : 'Chọn người bị Hù Ma', enemies, tid => sendSkill(tid));
+        return sendSkill(enemies[0].id);
       }
       sendSkill(null);
     }
@@ -1608,48 +1731,44 @@
       if (isOnline && !isHost) { hostConn.send({ type: 'action', action: 'skill', targetId }); return; }
       useSkillBySeat(mySeatId, targetId);
     }
-
     function useSkillBySeat(seatId, targetId = null) {
       const p = state.players[seatId];
       if (!p || !p.alive || p.skillUsed) return;
       const cd = getCharDef(p.charSkin);
-      if (!['scan', 'freeze', 'heal', 'eject'].includes(cd.skillType)) return;
       p.skillUsed = true;
-
       if (cd.skillType === 'scan') {
-        const live = state.shells[0];
-        playItemSound('glass');
+        const live = state.shells[0]; playItemSound('glass');
         if (seatId === mySeatId) {
           state.playerKnowsCurrent = live;
           log(`Kỹ năng <b>${cd.skillName}</b>: viên tiếp theo là <b>${live ? 'ĐẠN THẬT' : 'ĐẠN GIẢ'}</b>.`);
           render(); const first = $('shellsView').firstElementChild; if (first) first.classList.add('scan-fx');
-        } else if (isOnline && isHost) {
-          sendToSeat(seatId, { type: 'glass_peek', live });
-          log(`<b>${p.name}</b> dùng kỹ năng ${cd.skillName}.`);
-        }
+        } else if (isOnline && isHost) sendToSeat(seatId, { type: 'glass_peek', live });
       } else if (cd.skillType === 'freeze') {
         playItemSound('cuff');
-        let tid = targetId;
-        if (tid === null || !state.players[tid]?.alive || tid === seatId) {
-          const fallback = state.players.find(x => x.alive && x.id !== seatId);
-          tid = fallback ? fallback.id : seatId;
+        const tid = (targetId !== null && state.players[targetId]?.alive && targetId !== seatId) ? targetId : state.players.find(x => x.alive && x.id !== seatId)?.id;
+        if (tid !== undefined) {
+          state.players[tid].cuffed = true; spawnFloatText(tid, 'ĐÓNG BĂNG', '#38bdf8', 17);
+          const msg = `<b>${p.name}</b> dùng <b>Hàn Băng</b> khóa lượt <b>${state.players[tid].name}</b>.`;
+          log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'cuff', seatId: tid }); }
         }
-        state.players[tid].cuffed = true;
-        spawnFloatText(tid, 'ĐÓNG BĂNG', '#38bdf8', 17);
-        const msg = `<b>${p.name}</b> dùng <b>Hàn Băng</b> khóa lượt <b>${state.players[tid].name}</b>.`;
-        log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'cuff', seatId: tid }); }
+      } else if (cd.skillType === 'scare') {
+        playItemSound('steal');
+        const target = (targetId !== null && state.players[targetId]?.alive && state.players[targetId].items.length > 0)
+          ? state.players[targetId] : state.players.find(x => x.id !== seatId && x.alive && x.items.length > 0);
+        if (target) {
+          const drop = target.items.splice(Math.floor(Math.random() * target.items.length), 1)[0];
+          spawnFloatText(target.id, 'HÙ MA!', '#f97316', 18);
+          const msg = `<b>${p.name}</b> hù <b>${target.name}</b> làm rơi <b>${itemName(drop)}</b>!`;
+          log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'steal', seatId: target.id }); }
+        }
       } else if (cd.skillType === 'heal') {
-        playItemSound('smoke');
-        p.hp = Math.min(p.maxHp || state.baseMaxHp, p.hp + 1);
-        const card = seatEl(seatId); if (card) { card.classList.add('heal-pulse'); setTimeout(() => card.classList.remove('heal-pulse'), 580); }
+        playItemSound('smoke'); p.hp = Math.min(p.maxHp || state.baseMaxHp, p.hp + 1);
         spawnFloatText(seatId, '+1 HP', '#fde047', 20);
         const msg = `<b>${p.name}</b> dùng <b>Linh Đan</b> hồi <b>+1 HP</b>.`;
         log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'smoke', seatId }); }
       } else if (cd.skillType === 'eject') {
-        playItemSound('beer');
-        const out = state.shells.shift();
-        state.playerKnowsCurrent = null; state.knownShell = null;
-        spawnCasing(out);
+        playItemSound('beer'); const out = state.shells.shift();
+        state.playerKnowsCurrent = null; state.knownShell = null; spawnCasing(out);
         const msg = `<b>${p.name}</b> dùng <b>Hoán Đạn</b>, văng ra <b>${out ? 'ĐẠN THẬT' : 'ĐẠN GIẢ'}</b>.`;
         log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'beer', live: out }); }
         if (state.shells.length === 0) loadShells();
@@ -1657,24 +1776,18 @@
       render(); broadcastState();
     }
 
-    // ---------- ITEMS ----------
     function useLocalItem(idx) {
       if (state.turnIdx !== mySeatId || state.busy) return;
-      const p = state.players[mySeatId];
-      const id = p.items[idx]; if (!id) return;
+      const p = state.players[mySeatId], id = p.items[idx]; if (!id) return;
       if (id === 'cuff') {
         const enemies = state.players.filter(x => x.id !== mySeatId && x.alive);
-        if (enemies.length > 1) {
-          return openTargetPicker('Chọn người muốn Còng', enemies, tid => sendItem(idx, tid));
-        }
+        if (enemies.length > 1) return openTargetPicker('Chọn người muốn Còng', enemies, tid => sendItem(idx, tid));
         return sendItem(idx, enemies[0]?.id);
       }
       if (id === 'steal') {
         const enemies = state.players.filter(x => x.id !== mySeatId && x.alive && x.items.length > 0);
         if (enemies.length === 0) { log('Chẳng ai còn đồ để cướp đâu.'); return; }
-        if (enemies.length > 1) {
-          return openTargetPicker('Chọn người muốn Cướp đồ', enemies, tid => sendItem(idx, tid));
-        }
+        if (enemies.length > 1) return openTargetPicker('Chọn người muốn Cướp đồ', enemies, tid => sendItem(idx, tid));
         return sendItem(idx, enemies[0].id);
       }
       sendItem(idx, null);
@@ -1683,43 +1796,33 @@
       if (isOnline && !isHost) { hostConn.send({ type: 'action', action: 'item', idx, targetId }); return; }
       useItemBySeat(mySeatId, idx, targetId);
     }
-
     function useItemBySeat(seatId, idx, targetId = null) {
-      const p = state.players[seatId];
-      if (!p || !p.alive) return;
+      const p = state.players[seatId]; if (!p || !p.alive) return;
       const id = p.items[idx]; if (!id) return;
       p.items.splice(idx, 1); playItemSound(id);
-
       if (id === 'glass') {
         const live = state.shells[0];
         if (seatId === mySeatId) {
           state.playerKnowsCurrent = live;
           log(`Soi kính lúp: viên tiếp theo là <b>${live ? 'ĐẠN THẬT' : 'ĐẠN GIẢ'}</b>.`);
           render(); const first = $('shellsView').firstElementChild; if (first) first.classList.add('scan-fx');
-        } else if (isOnline && isHost) {
-          sendToSeat(seatId, { type: 'glass_peek', live });
-          log(`<b>${p.name}</b> vừa soi kính lúp.`);
-        }
+        } else if (isOnline && isHost) sendToSeat(seatId, { type: 'glass_peek', live });
       } else if (id === 'saw') {
         state.sawed = true; spawnFloatText(seatId, 'CƯA X2!', '#fb923c', 18);
         const msg = `<b>${p.name}</b> cưa nòng súng (x2 sát thương).`;
         log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'saw', seatId }); }
       } else if (id === 'cuff') {
-        let tid = targetId;
-        if (tid === null || !state.players[tid]?.alive || tid === seatId) {
-          const fallback = state.players.find(x => x.alive && x.id !== seatId);
-          tid = fallback ? fallback.id : seatId;
+        const tid = (targetId !== null && state.players[targetId]?.alive && targetId !== seatId) ? targetId : state.players.find(x => x.alive && x.id !== seatId)?.id;
+        if (tid !== undefined) {
+          state.players[tid].cuffed = true; spawnFloatText(tid, 'BỊ CÒNG', '#cbd5e1', 17);
+          const msg = `<b>${p.name}</b> còng tay <b>${state.players[tid].name}</b>.`;
+          log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'cuff', seatId: tid }); }
         }
-        state.players[tid].cuffed = true; spawnFloatText(tid, 'BỊ CÒNG', '#cbd5e1', 17);
-        const msg = `<b>${p.name}</b> còng tay <b>${state.players[tid].name}</b>.`;
-        log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'cuff', seatId: tid }); }
       } else if (id === 'steal') {
         const target = (targetId !== null && state.players[targetId]?.alive && state.players[targetId].items.length > 0)
-          ? state.players[targetId]
-          : state.players.find(x => x.id !== seatId && x.alive && x.items.length > 0);
+          ? state.players[targetId] : state.players.find(x => x.id !== seatId && x.alive && x.items.length > 0);
         if (target) {
-          const ri = Math.floor(Math.random() * target.items.length);
-          const stolen = target.items.splice(ri, 1)[0];
+          const stolen = target.items.splice(Math.floor(Math.random() * target.items.length), 1)[0];
           if (p.items.length < 4) p.items.push(stolen);
           spawnFloatText(target.id, 'BỊ CƯỚP', '#fbbf24', 17);
           const msg = `<b>${p.name}</b> cướp <b>${itemName(stolen)}</b> của <b>${target.name}</b>!`;
@@ -1732,7 +1835,6 @@
         if (state.shells.length === 0) loadShells();
       } else if (id === 'smoke') {
         p.hp = Math.min(p.maxHp || state.baseMaxHp, p.hp + 1);
-        const card = seatEl(seatId); if (card) { card.classList.add('heal-pulse'); setTimeout(() => card.classList.remove('heal-pulse'), 580); }
         spawnFloatText(seatId, '+1 HP', '#34d399', 20);
         const msg = `<b>${p.name}</b> hồi <b>+1 HP</b>.`;
         log(msg); if (isOnline && isHost) { broadcast({ type: 'log', msg }); broadcast({ type: 'item_fx', itemId: 'smoke', seatId }); }
@@ -1747,7 +1849,7 @@
       fire(mySeatId, targetId, false, equippedHit, equippedFinisher, equippedBlank);
     }
 
-    function playShotFXOnly(shooterId, targetId, live, dmg, sawed, hitFx, isKill, finFx, blankFx, revived) {
+    function playShotFXOnly(shooterId, targetId, live, dmg, sawed, hitFx, isKill, finFx, blankFx, revived, isLastBullet, vampHeal) {
       state.busy = true; $('stage').classList.add('tension'); playHeartbeat();
       queueTimer(() => { aimGunAt(targetId); playLaserLock(targetId); }, 420);
       queueTimer(() => {
@@ -1757,12 +1859,11 @@
           setTimeout(() => {
             triggerHitFX(targetId, hitFx || equippedHit);
             spawnFloatText(targetId, `-${dmg} HP`, dmg > 1 ? '#fb923c' : '#f87171', dmg > 1 ? 26 : 21);
+            if (vampHeal) spawnFloatText(shooterId, 'HÚT HUYẾT +1', '#ef4444', 18);
             if (revived) setTimeout(() => triggerReviveFX(targetId), 260);
-            else if (isKill) triggerFinisher(targetId, finFx || equippedFinisher);
+            else if (isKill) triggerFinisher(targetId, finFx || equippedFinisher, isLastBullet);
           }, 50);
-        } else {
-          spawnFloatText(targetId, shooterId === targetId ? 'THÊM LƯỢT!' : 'ĐẠN GIẢ', '#60a5fa', 18);
-        }
+        } else spawnFloatText(targetId, shooterId === targetId ? 'THÊM LƯỢT!' : 'ĐẠN GIẢ', '#60a5fa', 18);
       }, 820);
     }
 
@@ -1770,15 +1871,17 @@
       if (state.shells.length === 0) loadShells();
       state.busy = true; render(); $('stage').classList.add('tension'); playHeartbeat();
 
-      const live = state.shells[0], wasSawed = state.sawed, dmg = wasSawed ? 2 : 1;
+      const live = state.shells[0], isLastBullet = state.shells.length === 1;
+      const wasSawed = state.sawed, dmg = wasSawed ? 2 : 1;
       const target = state.players[targetId], shooter = state.players[shooterId];
-      const tChar = getCharDef(target.charSkin);
+      const tChar = getCharDef(target.charSkin), sChar = getCharDef(shooter.charSkin);
       const willZero = live && (target.hp - dmg <= 0);
       const willRevive = willZero && tChar.skillType === 'passive_revive' && !target.revived;
       const isKill = willZero && !willRevive;
+      const vampHeal = live && shooterId !== targetId && sChar.skillType === 'passive_lifesteal' && Math.random() < 0.25 && shooter.hp < (shooter.maxHp || state.baseMaxHp);
       const useHit = netHitFx || equippedHit, useFin = netFinFx || equippedFinisher, useBlank = netBlankFx || shooter.blankFx || equippedBlank;
 
-      if (isOnline && isHost) broadcast({ type: 'shot_fx', shooterId, targetId, live, dmg, sawed: wasSawed, hitFx: useHit, isKill, finFx: useFin, blankFx: useBlank, revived: willRevive });
+      if (isOnline && isHost) broadcast({ type: 'shot_fx', shooterId, targetId, live, dmg, sawed: wasSawed, hitFx: useHit, isKill, finFx: useFin, blankFx: useBlank, revived: willRevive, isLastBullet, vampHeal });
 
       queueTimer(() => { aimGunAt(targetId); playLaserLock(targetId); }, 420);
       queueTimer(() => {
@@ -1789,27 +1892,20 @@
         let msg = `<b>${shooter.name}</b> bắn <b>${target.name}</b>: <b>${live ? `ĐẠN THẬT (-${dmg} HP)` : 'đạn giả'}</b>.`;
         if (live) {
           target.hp = Math.max(0, target.hp - dmg);
-          if (willRevive) {
-            target.hp = 1; target.revived = true; target.alive = true;
-            msg += ` <b>${target.name}</b> kích hoạt <b>Niết Bàn</b> hồi sinh!`;
-          } else if (target.hp <= 0) {
-            target.alive = false;
-          }
+          if (vampHeal) { shooter.hp = Math.min(shooter.maxHp || state.baseMaxHp, shooter.hp + 1); msg += ` <b>${shooter.name}</b> hút huyết <b>+1 HP</b>!`; }
+          if (willRevive) { target.hp = 1; target.revived = true; target.alive = true; msg += ` <b>${target.name}</b> kích hoạt <b>Niết Bàn</b>!`; }
+          else if (target.hp <= 0) target.alive = false;
           setTimeout(() => {
             triggerHitFX(targetId, useHit);
             spawnFloatText(targetId, `-${dmg} HP`, dmg > 1 ? '#fb923c' : '#f87171', dmg > 1 ? 26 : 21);
+            if (vampHeal) spawnFloatText(shooterId, 'HÚT HUYẾT +1', '#ef4444', 18);
             if (willRevive) setTimeout(() => triggerReviveFX(targetId), 260);
-            else if (isKill) triggerFinisher(targetId, useFin);
+            else if (isKill) triggerFinisher(targetId, useFin, isLastBullet);
           }, 50);
-        } else {
-          spawnFloatText(targetId, shooterId === targetId ? 'THÊM LƯỢT!' : 'ĐẠN GIẢ', '#60a5fa', 18);
-        }
+        } else spawnFloatText(targetId, shooterId === targetId ? 'THÊM LƯỢT!' : 'ĐẠN GIẢ', '#60a5fa', 18);
 
         log(msg); if (isOnline && isHost) broadcast({ type: 'log', msg });
-
-        const ended = isOnline ? checkMultiEnd() : checkSoloEnd();
-        if (ended) { broadcastState(); return; }
-
+        if (isOnline ? checkMultiEnd() : checkSoloEnd()) { broadcastState(); return; }
         if (state.shells.length === 0) queueTimer(() => { loadShells(); advanceTurn(shooterId, targetId, live, true); }, 780);
         else queueTimer(() => advanceTurn(shooterId, targetId, live, false), 760);
         render(); broadcastState();
@@ -1819,8 +1915,7 @@
     function checkSoloEnd() {
       const me = state.players[0], bot = state.players[1];
       if (!bot.alive) {
-        const cd = getCharDef(me.charSkin);
-        const reward = Math.round(state.round * 250 * (1 + (cd.goldBonus || 0)));
+        const reward = Math.round(state.round * 250 * (1 + (getCharDef(me.charSkin).goldBonus || 0)));
         state.cash += reward; state.streak += 1; state.wins += 1; saveStats();
         log(`Đối thủ gục! Cậu nhận <b>+$${reward}</b>. Sang vòng tiếp...`);
         render(); queueTimer(() => startSoloRound(state.round + 1), 2100);
@@ -1833,14 +1928,12 @@
       }
       return false;
     }
-
     function checkMultiEnd() {
       const alive = state.players.filter(p => p.alive);
       if (alive.length <= 1) {
         const winner = alive[0];
         if (winner) {
-          const cd = getCharDef(winner.charSkin);
-          const reward = Math.round(state.players.length * 150 * (1 + (cd.goldBonus || 0)));
+          const reward = Math.round(state.players.length * 150 * (1 + (getCharDef(winner.charSkin).goldBonus || 0)));
           const msg = `<b>${winner.name}</b> sống sót cuối cùng và nhận <b>+$${reward}</b>!`;
           log(msg); broadcast({ type: 'log', msg });
           if (winner.id === 0) { state.cash += reward; state.wins += 1; state.streak += 1; saveStats(); }
@@ -1850,10 +1943,8 @@
       }
       return false;
     }
-
     function advanceTurn(shooterId, targetId, live, reloaded = false) {
-      let next = (shooterId === targetId && !live && state.players[shooterId].alive)
-        ? shooterId : (shooterId + 1) % state.players.length;
+      let next = (shooterId === targetId && !live && state.players[shooterId].alive) ? shooterId : (shooterId + 1) % state.players.length;
       for (let i = 0; i < state.players.length; i++) {
         const cand = state.players[next];
         if (!cand.alive) { next = (next + 1) % state.players.length; continue; }
@@ -1868,7 +1959,6 @@
       state.turnIdx = next; state.busy = false; render(reloaded); broadcastState();
       if (!isOnline && state.players[next]?.isBot) { state.busy = true; render(); queueTimer(enemyAI, 820); }
     }
-
     function enemyAI() {
       if (isOnline) return;
       const bot = state.players[1], me = state.players[0];
@@ -1897,7 +1987,7 @@
           return `<div class="skin-card ${eq ? 'equipped' : ''}">
             <div class="skin-preview"><svg viewBox="0 0 180 62" width="142" height="48" fill="none" style="filter:${s.glow || 'none'}">${buildShotgunSVG(s, false)}</svg></div>
             <div class="skin-name">${s.name}</div>
-            <span class="rarity-tag" style="color:${RARITY_COLOR[s.rarity]}">${RARITY_LABEL[s.rarity]}</span>
+            <span class="rarity-tag" style="color:${RARITY_COLOR[s.rarity]}">${RARITY_LABEL[s.rarity]}${s.aura ? ' • Aura' : ''}</span>
             <div class="card-btns">${eq ? `<button class="skin-btn" disabled>Đang dùng</button>` : owned ? `<button class="skin-btn" onclick="equipItem('skin','${s.id}')">Trang bị</button>` : `<button class="skin-btn buy" ${state.cash < s.price ? 'disabled' : ''} onclick="buyItem('skin','${s.id}')">Mua ($${s.price})</button>`}</div>
           </div>`;
         }).join('');
@@ -1952,7 +2042,7 @@
       setTimeout(() => {
         if (kind === 'blank') { playShotSound(false, false); playMuzzleBlast(target, false, false, id); }
         else if (kind === 'hit') { playShotSound(true, false); playMuzzleBlast(target, true, false); triggerHitFX(target, id); }
-        else triggerFinisher(target, id);
+        else triggerFinisher(target, id, true);
       }, 140);
       setTimeout(() => { previewing = false; $('shopModal').classList.add('open'); }, kind === 'finisher' ? 1650 : 1100);
     }
@@ -1979,8 +2069,7 @@
       saveInventory(); syncCosmeticsToNet(); beep(520, 0.08); applySkin(); renderShop(); render();
     }
     function syncMyCharInState() {
-      const me = state.players[mySeatId];
-      if (!me) return;
+      const me = state.players[mySeatId]; if (!me) return;
       me.charSkin = equippedChar; me.gunSkin = equippedSkin; me.blankFx = equippedBlank;
       if (!isOnline) {
         const cd = getCharDef(equippedChar);
@@ -2004,6 +2093,7 @@
     }
     function openCaseModal() {
       $('caseCash').textContent = `$${state.cash}`;
+      $('caseWindow').className = 'case-window';
       $('rollCaseBtn').disabled = state.cash < 150 || rollingCase;
       if (!rollingCase) buildCaseTrack(pickWeighted());
       $('caseModal').classList.add('open');
@@ -2012,16 +2102,20 @@
       if (rollingCase || state.cash < 150) return;
       rollingCase = true; state.cash -= 150; saveStats(); render();
       $('caseCash').textContent = `$${state.cash}`; $('rollCaseBtn').disabled = true; $('caseResult').innerHTML = 'Đang quay...';
+      const cwEl = $('caseWindow'); cwEl.className = 'case-window rolling';
       const winner = pickWeighted(), winIndex = buildCaseTrack(winner);
-      const winWidth = $('caseModal').querySelector('.case-window').clientWidth;
+      const winWidth = cwEl.clientWidth;
       const offset = winIndex * 124 + 66 - winWidth / 2 + (Math.random() - 0.5) * 66;
       const dur = 4100;
-      for (let i = 1; i <= 28; i++) setTimeout(() => beep(460 + (i % 2) * 55, 0.028, 'triangle', 0.07), dur * (1 - Math.pow(1 - i / 28, 0.34)));
+      for (let i = 1; i <= 30; i++) {
+        setTimeout(() => beep(440 + i * 10, 0.028, 'triangle', 0.07), dur * (1 - Math.pow(1 - i / 30, 0.34)));
+      }
       requestAnimationFrame(() => requestAnimationFrame(() => {
         $('caseTrack').style.transition = `transform ${dur}ms cubic-bezier(0.1, 0.88, 0.12, 1)`;
         $('caseTrack').style.transform = `translateX(-${offset}px)`;
       }));
       setTimeout(() => {
+        cwEl.className = 'case-window' + (winner.rarity === 'legend' ? ' win-legend' : winner.rarity === 'epic' ? ' win-epic' : '');
         const el = $('citem-' + winIndex); if (el) el.classList.add('win-pop');
         const map = { skin: ownedSkins, char: ownedChars, blank: ownedBlanks, hit: ownedHits, finisher: ownedFinishers };
         const arr = map[winner.kind];
@@ -2038,9 +2132,12 @@
           else equippedFinisher = winner.id;
           saveInventory(); syncCosmeticsToNet(); applySkin();
           $('caseResult').innerHTML = `Nhận <b style="color:${RARITY_COLOR[winner.rarity]}">${winner.name}</b> (${winner.kindLabel}) — đã tự trang bị.`;
-          beep(660, 0.25, 'sawtooth', 0.14, 990);
+          if (winner.rarity === 'legend') [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.25, 'triangle', 0.14), i * 65));
+          else beep(660, 0.25, 'sawtooth', 0.14, 990);
         }
-        rollingCase = false; $('caseCash').textContent = `$${state.cash}`; $('rollCaseBtn').disabled = state.cash < 150; render();
+        rollingCase = false; $('caseCash').textContent = `$${state.cash}`; $('rollCaseBtn').disabled = state.cash < 150;
+        $('rollCaseBtn').textContent = 'Quay tiếp ($150)';
+        render();
       }, dur + 150);
     }
 
@@ -2051,6 +2148,13 @@
       else startSoloRound(1);
     };
     $('muteBtn').onclick = () => { state.muted = !state.muted; render(); };
+
+    $('updBtn').onclick = () => $('updModal').classList.add('open');
+    $('closeUpdBtn').onclick = () => $('updModal').classList.remove('open');
+    $('updModal').onclick = e => { if (e.target.id === 'updModal') $('updModal').classList.remove('open'); };
+
+    $('chatSendBtn').onclick = sendChat;
+    $('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
 
     $('closeTargetBtn').onclick = () => $('targetModal').classList.remove('open');
     $('targetModal').onclick = e => { if (e.target.id === 'targetModal') $('targetModal').classList.remove('open'); };
@@ -2079,12 +2183,13 @@
     $('rollCaseBtn').onclick = rollCase;
 
     window.addEventListener('keydown', e => {
+      if (document.activeElement === $('chatInput') || document.activeElement === $('nickInput') || document.activeElement === $('joinCodeInput')) return;
       if (e.key === 'Escape') {
-        $('shopModal').classList.remove('open'); $('onlineModal').classList.remove('open'); $('targetModal').classList.remove('open');
+        $('shopModal').classList.remove('open'); $('onlineModal').classList.remove('open'); $('targetModal').classList.remove('open'); $('updModal').classList.remove('open');
         if (!rollingCase) $('caseModal').classList.remove('open'); return;
       }
       if (e.key === 'm' || e.key === 'M') { state.muted = !state.muted; render(); return; }
-      const modalOpen = $('shopModal').classList.contains('open') || $('caseModal').classList.contains('open') || $('onlineModal').classList.contains('open') || $('targetModal').classList.contains('open');
+      const modalOpen = $('shopModal').classList.contains('open') || $('caseModal').classList.contains('open') || $('onlineModal').classList.contains('open') || $('targetModal').classList.contains('open') || $('updModal').classList.contains('open');
       if (state.turnIdx !== mySeatId || state.busy || modalOpen) return;
       if (state.players.length === 2) {
         const other = state.players.find(p => p.id !== mySeatId);
@@ -2094,6 +2199,7 @@
       if (['1', '2', '3', '4'].includes(e.key)) useLocalItem(Number(e.key) - 1);
     });
 
+    appendChat('', 'Chào mừng tới Buckshot Mayhem v6 — Halloween Update.', true);
     resizeCanvas();
     requestAnimationFrame(animateFX);
     startSoloRound(1);
